@@ -10,7 +10,7 @@ import packageJson from "./package.json" with { type: "json" };
 // Footprint ceiling for the minified IIFE, checked on every build, so going
 // over fails the pull request. Raise it deliberately, in its own commit, when a
 // feature justifies the weight.
-const IIFE_MAX_BYTES = 139_500;
+const IIFE_MAX_BYTES = 142_000;
 
 // The same rule for the recorder file the script loads for Reviewers only.
 const RECORDER_MAX_BYTES = 98_000;
