@@ -205,7 +205,7 @@ export class FasterFixesClient implements FeedbackClient {
     );
   }
 
-  /** Posts a Reply under the Reviewer's own Feedback. */
+  /** Posts a Reply under a Feedback. */
   async createReply(
     feedbackId: string,
     data: CreateReplyData,

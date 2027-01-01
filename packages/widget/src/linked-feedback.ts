@@ -2,6 +2,7 @@ import { readUrlParam, URL_PARAM_FEEDBACK } from "@fasterfixes/core";
 import type { FeedbackItem } from "@fasterfixes/core";
 
 import { opensPanel } from "./feedback-ownership.js";
+import type { PanelOffer } from "./feedback-ownership.js";
 import { stripUrlParams } from "./navigation.js";
 
 // Module state, so a second `init` on the same page load (a framework's
@@ -48,9 +49,9 @@ export type LinkedSurface =
 
 export function decideLinkedSurface(
   item: Pick<FeedbackItem, "own"> | undefined,
-  { panelOffered, hasPin }: { panelOffered: boolean; hasPin: boolean },
+  { hasPin, ...offer }: PanelOffer & { hasPin: boolean },
 ): LinkedSurface {
   if (!item) return "unavailable";
-  if (opensPanel(item, panelOffered)) return "panel";
+  if (opensPanel(item, offer)) return "panel";
   return hasPin ? "pin-popover" : "list-popover";
 }

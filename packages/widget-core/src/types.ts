@@ -40,6 +40,11 @@ export type WidgetConfig = {
    */
   sharedReview?: boolean;
   /**
+   * Whether a Reviewer also reads and posts the Replies under the Feedback of
+   * others. Absent means their own Feedback only.
+   */
+  sharedReplies?: boolean;
+  /**
    * What the Reviewer token sent is worth here: `unknown` when none was sent
    * or the server knows none such. Absent from a server older than Open
    * origins, which means the token is taken as it always was.
@@ -123,13 +128,15 @@ export type ReplyAuthor = {
   name: string;
 };
 
-/** A Reply under a Reviewer's own Feedback, as the Widget API returns it. */
+/** A Reply under a Feedback, as the Widget API returns it. */
 export type Reply = {
   id: string;
   /** Markdown, empty when the Reply is made of files alone. */
   body: string;
   author: ReplyAuthor;
   createdAt: string;
+  /** `false` when another Reviewer wrote it, absent otherwise. */
+  own?: boolean;
   /** Absent when the Reply has none. */
   attachments?: FeedbackAttachment[];
 };

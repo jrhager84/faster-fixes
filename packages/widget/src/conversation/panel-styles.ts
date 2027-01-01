@@ -145,6 +145,12 @@ export const CONVERSATION_CSS = `
     color: #fff;
   }
 
+  /* Another Reviewer, told from the team that shares the left side. */
+  .reply[data-author="other"] .reply-body {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1px var(--ff-accent);
+  }
+
   .reply-body > :first-child {
     margin-top: 0;
   }

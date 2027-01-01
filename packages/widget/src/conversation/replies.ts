@@ -23,7 +23,7 @@ function drawReply(
 ) {
   const entry = document.createElement("li");
   entry.className = "reply";
-  entry.dataset.author = reply.author.kind;
+  entry.dataset.author = reply.own === false ? "other" : reply.author.kind;
   const meta = document.createElement("p");
   meta.className = "reply-meta";
   const author = document.createElement("span");
@@ -53,10 +53,10 @@ function drawReply(
 }
 
 /**
- * The Replies under the Feedback's card, as a chat: the team on the left, the
- * Reviewer on the right. A status line stands in while they load, when there
- * are none, and when they could not be read, with Retry. A Reply just sent
- * shows under any of these lines.
+ * The Replies under the Feedback's card, as a chat: the Reviewer on the
+ * right, the team and any other Reviewer on the left. A status line stands in
+ * while they load, when there are none, and when they could not be read, with
+ * Retry. A Reply just sent shows under any of these lines.
  */
 export function createRepliesSection(
   document: Document,

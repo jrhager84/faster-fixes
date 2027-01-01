@@ -10,14 +10,19 @@ export function canChangeFeedback(item: Pick<FeedbackItem, "own">): boolean {
   return item.own !== false;
 }
 
+export type PanelOffer = { panelOffered: boolean; sharedReplies: boolean };
+
 /**
  * Whether a Feedback opens the conversation panel rather than the popover:
- * the Reviewer's own, when the panel is offered. An item without `own`, from
+ * the Reviewer's own, when the panel is offered, and anyone's where the Project
+ * shares Replies. An item without `own`, from
  * an older server, keeps the popover.
  */
 export function opensPanel(
   item: Pick<FeedbackItem, "own">,
-  panelOffered: boolean,
+  { panelOffered, sharedReplies }: PanelOffer,
 ): boolean {
-  return panelOffered && item.own === true;
+  return (
+    panelOffered && (item.own === true || (sharedReplies && item.own === false))
+  );
 }

@@ -1,5 +1,6 @@
 import type { FeedbackItem } from "@fasterfixes/core";
 
+import { canChangeFeedback } from "../feedback-ownership.js";
 import { rowLabel } from "../feedback-list.js";
 import { drawAttachmentTiles } from "./attachment-tiles.js";
 import type { TilesInput } from "./attachment-tiles.js";
@@ -25,10 +26,11 @@ function button(document: Document, text: string, variant: string) {
 }
 
 /**
- * The card of the Reviewer's own Feedback at the top of the panel, with Edit
- * and Delete under the rules of the Pin popover: an edit may remove
- * Attachments on Save, never add one, and the text may be empty for a
- * narrated Recording only. A deletion is confirmed in the card.
+ * The card of the Feedback at the top of the panel. Another Reviewer's shows
+ * its author's name. The Reviewer's own has Edit and Delete, under the rules
+ * of the Pin popover: an edit may remove Attachments on Save, never add one,
+ * and the text may be empty for a narrated Recording only. A deletion is
+ * confirmed in the card.
  */
 export function createFeedbackCard(
   document: Document,
@@ -45,7 +47,6 @@ export function createFeedbackCard(
   card.className = "conversation-card";
   const title = document.createElement("h2");
   title.className = "conversation-card-title";
-  title.textContent = labels.conversationTitle;
   const errorMessage = document.createElement("p");
   errorMessage.className = "error-message";
   errorMessage.setAttribute("role", "alert");
@@ -103,6 +104,9 @@ export function createFeedbackCard(
 
   function render() {
     if (!item) return;
+    const ownsIt = canChangeFeedback(item);
+    title.textContent = ownsIt ? labels.conversationTitle : item.reviewer.name;
+    viewActions.hidden = !ownsIt;
     description.textContent = rowLabel(item, labels);
     const tiles = drawAttachmentTiles(document, item.attachments, {
       labels,

@@ -1,5 +1,6 @@
 import type { FeedbackAttachment, FeedbackItem } from "@fasterfixes/core";
 
+import { canChangeFeedback } from "../feedback-ownership.js";
 import { pagePath } from "../feedback-list.js";
 import type { ConversationPanel, ConversationPanelInput } from "./contract.js";
 import { CONVERSATION_CSS } from "./panel-styles.js";
@@ -21,8 +22,8 @@ function adoptStyles(container: ShadowRoot) {
 }
 
 /**
- * The panel a Pin of the Reviewer's own Feedback, or its row, opens: the
- * Status, the page, and the Feedback's card with Edit and Delete. It docks
+ * The panel a Pin, or its row, opens where its conversation is offered: the
+ * Status, the page, the Feedback's card and its Replies. It docks
  * on the Widget's side and leaves the page usable, so a click on the page
  * never closes it; its close control and Escape do. Escape first leaves an
  * edit or a confirmation.
@@ -51,7 +52,6 @@ export function createConversationPanel({
   panel.setAttribute("part", "conversation");
   panel.setAttribute("role", "dialog");
   panel.setAttribute("aria-modal", "false");
-  panel.setAttribute("aria-label", labels.conversationTitle);
   // The focus lands on the panel, not on a field, so a phone keeps its keyboard closed.
   panel.tabIndex = -1;
 
@@ -158,6 +158,10 @@ export function createConversationPanel({
     const { color, word } = describeStatus(item.status, labels);
     dot.style.backgroundColor = color;
     status.textContent = word;
+    panel.setAttribute(
+      "aria-label",
+      canChangeFeedback(item) ? labels.conversationTitle : item.reviewer.name,
+    );
     path.textContent = pagePath(item.pageUrl);
     path.title = item.pageUrl;
   }

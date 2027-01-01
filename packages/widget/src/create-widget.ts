@@ -76,6 +76,7 @@ export function createWidget(input: CreateWidgetOptions): Widget {
     client,
     reviewer,
     sharedReview: config.sharedReview === true,
+    sharedReplies: config.sharedReplies === true,
     openOrigin: config.openOrigin === true,
     branding: config.branding,
     loadRecorder,

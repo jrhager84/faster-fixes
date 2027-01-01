@@ -70,6 +70,8 @@ type MountInput = {
   reviewer: ReviewerIdentity;
   /** Whether a visitor reads every Feedback of the Project. */
   sharedReview: boolean;
+  /** Whether the conversation opens under the Feedback of others too. */
+  sharedReplies: boolean;
   /** Whether the page is on an Open origin, where limits give a neutral refusal. */
   openOrigin: boolean;
   /** Whether the Project's config asks for the product link in the list. */
@@ -137,6 +139,7 @@ export function mountWidget({
   client,
   reviewer,
   sharedReview,
+  sharedReplies,
   openOrigin,
   branding,
   loadRecorder,
@@ -367,6 +370,7 @@ export function mountWidget({
     pinLayer.setActive(null);
   }
 
+  const panelOffer = { panelOffered: loadConversation !== null, sharedReplies };
   let panel: ConversationPanel | null = null;
   // Counts the panel's openings and closings: a file still loading for an
   // opening that was since superseded opens nothing.
@@ -390,14 +394,12 @@ export function mountWidget({
   }
 
   /**
-   * Opens the Reviewer's own Feedback in the panel when it is offered, else
+   * Opens a Feedback in the panel when its conversation is offered, else
    * the popover `openPopover` draws, which also stands in when the panel's
    * file cannot load.
    */
   function openFeedback(item: FeedbackItem, openPopover: () => void) {
-    const load = opensPanel(item, loadConversation !== null)
-      ? loadConversation
-      : null;
+    const load = opensPanel(item, panelOffer) ? loadConversation : null;
     if (!load) {
       openPopover();
       return;
@@ -517,7 +519,7 @@ export function mountWidget({
     );
     const pinOf = () => (state.current.showPins ? pinLayer.pinOf(id) : null);
     const surface = decideLinkedSurface(item, {
-      panelOffered: loadConversation !== null,
+      ...panelOffer,
       // Whether the item is pinned on this page, its Pin possibly still hidden
       // while its element renders: the Pin on screen is read after the delay.
       hasPin:

@@ -67,7 +67,7 @@ describe("linked Feedback", () => {
 });
 
 describe("what a linked Feedback opens", () => {
-  const offered = { panelOffered: true };
+  const offered = { panelOffered: true, sharedReplies: false };
 
   it("opens the panel for the Reviewer's own, with a Pin or without", () => {
     expect(
@@ -97,7 +97,7 @@ describe("what a linked Feedback opens", () => {
   });
 
   it("lets the popover stand in for the panel when it is not offered", () => {
-    const notOffered = { panelOffered: false };
+    const notOffered = { panelOffered: false, sharedReplies: false };
     expect(
       decideLinkedSurface({ own: true }, { ...notOffered, hasPin: true }),
     ).toBe("pin-popover");
