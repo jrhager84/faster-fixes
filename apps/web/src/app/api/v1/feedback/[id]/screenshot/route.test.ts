@@ -159,6 +159,10 @@ describe("PUT /api/v1/feedback/:id/screenshot", () => {
   });
 
   it("refuses a screenshot for a feedback submitted by another reviewer", async () => {
+    // Shared replies opens the Replies alone.
+    widgetApiPrisma.project.findFirst.mockResolvedValue(
+      projectRow({ sharedRepliesSince: new Date("2026-01-01T00:00:00.000Z") }),
+    );
     widgetApiPrisma.feedback.findFirst.mockResolvedValue(
       feedbackRow({ reviewerId: "reviewer_2" }),
     );

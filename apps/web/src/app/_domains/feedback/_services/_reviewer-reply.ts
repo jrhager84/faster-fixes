@@ -13,6 +13,7 @@ export const reviewerReplySelect = {
   createdAt: true,
   authorKind: true,
   authorName: true,
+  authorReviewerId: true,
   authorUser: { select: { name: true } },
   authorReviewer: { select: { name: true } },
 } satisfies Prisma.CommentSelect;
@@ -43,16 +44,20 @@ export type ReviewerReply = {
   body: string;
   createdAt: Date;
   author: { kind: "team" | "reviewer"; name: string };
+  /** `false` on the Reply of another Reviewer than the one who reads. */
+  own?: false;
 };
 
 /**
  * The Replies a Reviewer reads, in the order given. An Internal note is
  * dropped even if a caller selected one. A Member shows their profile name,
  * and a Reply written through an API token shows the Organization's name.
+ * With `readerId`, another Reviewer's Reply is told from the reader's own.
  */
 export function toReviewerReplies(
   comments: ReviewerReplyRow[],
   organizationName: string,
+  readerId?: string,
 ): ReviewerReply[] {
   return comments.flatMap((comment) => {
     if (comment.visibility !== "reviewer") return [];
@@ -63,6 +68,9 @@ export function toReviewerReplies(
         body: comment.body,
         createdAt: comment.createdAt,
         author: toReviewerFacingAuthor(comment, organizationName),
+        ...(readerId &&
+          comment.authorReviewerId &&
+          comment.authorReviewerId !== readerId && { own: false as const }),
       },
     ];
   });
@@ -80,11 +88,12 @@ export type ReviewerReplyWithAttachments = ReviewerReply & {
 export async function toReviewerRepliesWithAttachments(
   comments: ReviewerReplyWithAttachmentsRow[],
   organizationName: string,
+  readerId?: string,
 ): Promise<ReviewerReplyWithAttachments[]> {
   const replies = comments.filter(
     (comment) => comment.visibility === "reviewer",
   );
-  const shaped = toReviewerReplies(replies, organizationName);
+  const shaped = toReviewerReplies(replies, organizationName, readerId);
   return Promise.all(
     shaped.map(async (reply, index) => ({
       ...reply,

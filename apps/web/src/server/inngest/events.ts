@@ -203,6 +203,13 @@ export const reviewerNotificationRequestedEvent = eventType(
   { schema: z.object({ reviewerId: z.string(), feedbackId: z.string() }) },
 );
 
+// Emitted when a Reply is stored where the Project shares Replies: the other
+// Reviewers who took part in the conversation may be emailed about it.
+export const participantNotificationRequestedEvent = eventType(
+  "reviewer/participant-notification.requested",
+  { schema: z.object({ feedbackId: z.string() }) },
+);
+
 // Emitted once any Comment is stored: a Member's, a token's or the Reviewer's,
 // Reply or Internal note, whatever `notify` says. It publishes
 // `comment.created` to Webhook endpoints, and a Reply of the Reviewer alone

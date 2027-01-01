@@ -14,6 +14,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@workspace/ui/components/alert-dialog";
+import { Checkbox } from "@workspace/ui/components/checkbox";
 import {
   Empty,
   EmptyDescription,
@@ -44,6 +45,9 @@ export function ReviewerSettingsSection({
   const settingsQuery = useQuery(settingsQueryOptions);
   const [isConfirmingSharedReview, setIsConfirmingSharedReview] =
     useState(false);
+  const [isConfirmingSharedReplies, setIsConfirmingSharedReplies] =
+    useState(false);
+  const [sharesEarlierReplies, setSharesEarlierReplies] = useState(false);
 
   const updateMutation = useMutation(
     trpc.authenticated.projects.reviewerSettings.update.mutationOptions({
@@ -127,6 +131,81 @@ export function ReviewerSettingsSection({
                 }
               >
                 Share feedback
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+        <div className="flex items-center justify-between gap-4">
+          <Label htmlFor="shared-replies" className="text-sm">
+            Reviewers read and answer each other&apos;s conversations.
+          </Label>
+          <Switch
+            id="shared-replies"
+            checked={settings.sharedReview && settings.sharedReplies}
+            disabled={
+              !settings.canUpdate ||
+              !settings.sharedReview ||
+              updateMutation.isPending
+            }
+            onCheckedChange={(value) => {
+              if (value) {
+                setSharesEarlierReplies(false);
+                setIsConfirmingSharedReplies(true);
+                return;
+              }
+              updateMutation.mutate({ projectId, sharedReplies: "off" });
+            }}
+          />
+        </div>
+        <AlertDialog
+          open={isConfirmingSharedReplies}
+          onOpenChange={setIsConfirmingSharedReplies}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>
+                Share conversations between Reviewers?
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                From now on, the Reviewers you invited read and answer the
+                conversations under each other&apos;s feedback. Internal notes
+                stay private.
+                {settings.hasOpenOrigins ? (
+                  <span className="mt-2 block">
+                    People who gave feedback through an open origin, without an
+                    invitation, only see their own conversations. The Reviewers
+                    you invited can read and answer theirs too.
+                  </span>
+                ) : null}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <div className="flex items-start gap-2">
+              <Checkbox
+                id="shares-earlier-replies"
+                checked={sharesEarlierReplies}
+                onCheckedChange={(value) =>
+                  setSharesEarlierReplies(value === true)
+                }
+              />
+              <Label
+                htmlFor="shares-earlier-replies"
+                className="text-sm leading-snug font-normal"
+              >
+                Also share existing replies, including what your team wrote to
+                one Reviewer.
+              </Label>
+            </div>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() =>
+                  updateMutation.mutate({
+                    projectId,
+                    sharedReplies: sharesEarlierReplies ? "all" : "new",
+                  })
+                }
+              >
+                Share conversations
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

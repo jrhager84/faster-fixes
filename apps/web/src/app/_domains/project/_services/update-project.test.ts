@@ -1,5 +1,13 @@
 import { ForbiddenError, NotFoundError } from "@/server/errors/domain-errors";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from "vitest";
 
 import {
   buildReviewerLink,
@@ -20,6 +28,7 @@ type StoredProject = {
   domain: string;
   extraOrigins: string[];
   sharedReview: boolean;
+  sharedRepliesSince?: Date | null;
   notifyReviewerOnReply: boolean;
   notifyReviewerOnResolved: boolean;
   createdAt: Date;
@@ -133,6 +142,67 @@ describe("updateProject from the dashboard", () => {
         domain: "shop.acme.com",
         widgetEnabled: false,
       });
+    },
+  );
+
+  it.each([
+    ["off", { sharedReplies: "off" as const }, null],
+    ["on for new Replies", { sharedReplies: "new" as const }, expect.any(Date)],
+    ["on for every Reply", { sharedReplies: "all" as const }, new Date(0)],
+    ["off with Shared review", { sharedReview: false }, null],
+    ["as they are with Shared review on", { sharedReview: true }, undefined],
+  ])("leaves Shared replies %s", async (_case, change, since) => {
+    const db = fakeDb();
+    const update = vi.spyOn(db.project, "update");
+
+    await updateProject({ projectId: PROJECT_ID, ...change, ...member }, db);
+
+    expect(update.mock.calls[0]?.[0].data.sharedRepliesSince).toEqual(since);
+  });
+
+  it("keeps the start of Shared replies when it is turned on again", async () => {
+    const db = fakeDb();
+    const share = async (sharedReplies: "new" | "all") => {
+      const update = vi.spyOn(db.project, "update").mockClear();
+      await updateProject(
+        { projectId: PROJECT_ID, sharedReplies, ...member },
+        db,
+      );
+      return update.mock.calls[0]?.[0].data.sharedRepliesSince;
+    };
+    vi.useFakeTimers({ now: new Date("2026-12-20T00:00:00.000Z") });
+    onTestFinished(() => void vi.useRealTimers());
+    const start = await share("new");
+    vi.setSystemTime(new Date("2026-12-21T00:00:00.000Z"));
+
+    await expect(share("new")).resolves.toEqual(start);
+
+    await share("all");
+    await expect(share("new")).resolves.toEqual(new Date());
+  });
+
+  it.each([
+    ["stored off", false, {}],
+    ["turned off with it", true, { sharedReview: false }],
+  ])(
+    "refuses Shared replies with Shared review %s",
+    async (_case, stored, change) => {
+      const db = fakeDb();
+      if (!stored) {
+        await updateProject(
+          { projectId: PROJECT_ID, sharedReview: false, ...member },
+          db,
+        );
+      }
+      const update = vi.spyOn(db.project, "update").mockClear();
+
+      await expect(
+        updateProject(
+          { projectId: PROJECT_ID, sharedReplies: "all", ...change, ...member },
+          db,
+        ),
+      ).rejects.toThrow("Turn Shared review on first.");
+      expect(update).not.toHaveBeenCalled();
     },
   );
 

@@ -1,6 +1,7 @@
 import { ForbiddenError, NotFoundError } from "@/server/errors/domain-errors";
 import type { prisma } from "@workspace/db";
 
+import { opensConversation } from "../_helpers/shares-replies";
 import type { ActorOf } from "../_types/actor";
 
 // Who writes in a conversation, and the reach each kind of writer has: a
@@ -63,7 +64,8 @@ export async function readMembership(
 
 /**
  * Checks the writer may write under the Feedback and returns the name the
- * Comment keeps a copy of, with the Feedback's Reviewer and Organization.
+ * Comment keeps a copy of, with the Feedback's Reviewer and Organization, and
+ * whether its Replies are shared with other Reviewers.
  */
 export async function authorizeFeedbackWrite(
   db: typeof prisma,
@@ -72,7 +74,14 @@ export async function authorizeFeedbackWrite(
 ) {
   const select = {
     reviewerId: true,
-    project: { select: { organizationId: true } },
+    videoId: true,
+    project: {
+      select: {
+        organizationId: true,
+        sharedReview: true,
+        sharedRepliesSince: true,
+      },
+    },
   } as const;
   const feedback = writer.projectIds
     ? await db.feedback.findFirst({
@@ -88,7 +97,12 @@ export async function authorizeFeedbackWrite(
     writer.actor.kind === "api"
       ? await readTokenName(db, writer.actor.apiTokenId)
       : (await readMembership(db, organizationId, writer.actor.userId)).name;
-  return { name, reviewerId: feedback.reviewerId, organizationId };
+  return {
+    name,
+    reviewerId: feedback.reviewerId,
+    organizationId,
+    shared: opensConversation(feedback),
+  };
 }
 
 const writableCommentSelect = {

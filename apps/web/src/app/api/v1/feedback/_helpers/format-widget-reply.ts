@@ -13,6 +13,7 @@ export function formatWidgetReply({
     body: reply.body,
     author: reply.author,
     createdAt: reply.createdAt,
+    ...(reply.own === false ? { own: false } : {}),
     ...(attachments.length > 0 ? { attachments } : {}),
   };
 }

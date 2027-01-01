@@ -3,6 +3,7 @@ import { inngest } from "@/server/inngest";
 import {
   buildEvent,
   commentCreatedEvent,
+  participantNotificationRequestedEvent,
   reviewerNotificationRequestedEvent,
 } from "@/server/inngest/events";
 import { prisma } from "@workspace/db";
@@ -52,20 +53,22 @@ export async function createComment(
     authorKind: "user" | "api";
   }) => Promise<unknown> = (data) =>
     inngest.send(buildEvent(commentCreatedEvent, data)),
+  requestParticipantNotification: (data: {
+    feedbackId: string;
+  }) => Promise<unknown> = (data) =>
+    inngest.send(buildEvent(participantNotificationRequestedEvent, data)),
 ) {
   const bodyError = commentBodyError(body, attachmentIds.length);
   if (bodyError) throw new BadRequestError(bodyError);
 
-  const { name, reviewerId, organizationId } = await authorizeFeedbackWrite(
-    db,
-    feedbackId,
-    writer,
-  );
+  const { name, reviewerId, organizationId, shared } =
+    await authorizeFeedbackWrite(db, feedbackId, writer);
   const { actor } = writer;
   const attaching = { attachmentIds, uploader: actor, organizationId };
   await assertAttachable(db, attaching);
   const isReply = visibility === "reviewer";
   const notifiesReviewer = isReply && notify;
+  const notifiesParticipants = notifiesReviewer && shared;
 
   const created = await db.$transaction(async (tx) => {
     const comment = await tx.comment.create({
@@ -79,6 +82,7 @@ export async function createComment(
         authorName: name,
         authorClientName: readClientName(actor),
         notificationPending: notifiesReviewer,
+        ...(notifiesParticipants && { participantsPending: true }),
       },
       select: { id: true, createdAt: true },
     });
@@ -107,6 +111,9 @@ export async function createComment(
     // A Reply stays posted when the event is lost: its mark stays pending and
     // the next window of this Feedback claims it.
     await requestNotification({ reviewerId, feedbackId }).catch(() => {});
+  }
+  if (notifiesParticipants) {
+    await requestParticipantNotification({ feedbackId }).catch(() => {});
   }
 
   return created;

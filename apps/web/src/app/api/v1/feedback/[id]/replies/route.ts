@@ -1,14 +1,15 @@
 /**
  * The widget API's HTTP boundary for the Replies of one Feedback: Project
  * resolution, the Allowed origins match, the Reviewer token, the rate limit,
- * the Feedback's own Reviewer, the body parse and the `DomainError` mapping
- * live here. Not part of the public API and not in the OpenAPI document.
+ * who may take part in the conversation, the body parse and the `DomainError`
+ * mapping live here. Not part of the public API and not in the OpenAPI document.
  */
 
 import {
   ATTACHMENTS_PER_PARENT,
   COMMENT_BODY_MAX_LENGTH,
 } from "@/app/_domains/feedback";
+import { getSharedRepliesSince } from "@/app/_domains/feedback/_helpers/shares-replies";
 import { createReviewerReply } from "@/app/_domains/feedback/_services/create-reviewer-reply";
 import { requireWidgetReviewer } from "@/app/_domains/project/_services/widget-access";
 import type { NextRequest } from "next/server";
@@ -18,6 +19,7 @@ import {
   widgetAccessRefusedResponse,
   widgetErrorResponse,
 } from "../../_helpers/widget-error-response";
+import { isReviewersOwn } from "../../_helpers/is-reviewers-own";
 import { getReviewerFeedback } from "../../_services/get-reviewer-feedback";
 import { listWidgetReplies } from "../../_services/list-widget-replies";
 
@@ -38,7 +40,8 @@ const createReplySchema = z
 
 /**
  * The checks every Widget route runs, in their order, then the Feedback's own
- * Reviewer. Answers the refusal, or the Project and the Reviewer.
+ * Reviewer, or one the Project shares Replies with. Answers the refusal, or
+ * what the Reviewer may read of the conversation.
  */
 async function authorizeReplies(
   req: NextRequest,
@@ -49,17 +52,25 @@ async function authorizeReplies(
   if (!access.ok) return widgetAccessRefusedResponse(access.refusal);
   const { project, reviewer } = access;
 
-  await getReviewerFeedback({
+  const since = getSharedRepliesSince(project, reviewer);
+  const feedback = await getReviewerFeedback({
     feedbackId,
     projectId: project.id,
     reviewerId: reviewer.id,
     sharedReview: project.sharedReview,
+    othersAllowed: since !== null,
   });
+  const own = isReviewersOwn(feedback, reviewer.id);
 
-  return { project, reviewer };
+  return {
+    feedbackId,
+    readerId: reviewer.id,
+    organizationId: project.organizationId,
+    since: own ? null : since,
+  };
 }
 
-// GET /api/v1/feedback/:id/replies — the Replies of the Reviewer's own Feedback
+// GET /api/v1/feedback/:id/replies — the Replies of a Feedback
 export async function GET(req: NextRequest, { params }: RouteParams) {
   const { id } = await params;
 
@@ -67,10 +78,7 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
     const authorized = await authorizeReplies(req, id, "read");
     if (authorized instanceof NextResponse) return authorized;
 
-    const replies = await listWidgetReplies({
-      feedbackId: id,
-      organizationId: authorized.project.organizationId,
-    });
+    const replies = await listWidgetReplies(authorized);
 
     return NextResponse.json({ replies });
   } catch (error) {
@@ -109,12 +117,11 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
       feedbackId: id,
       body: parsed.data.body,
       attachmentIds: parsed.data.attachments,
-      actor: { kind: "reviewer", reviewerId: authorized.reviewer.id },
+      actor: { kind: "reviewer", reviewerId: authorized.readerId },
     });
 
     const [reply] = await listWidgetReplies({
-      feedbackId: id,
-      organizationId: authorized.project.organizationId,
+      ...authorized,
       commentId: created.id,
     });
 

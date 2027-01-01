@@ -1,4 +1,4 @@
-import { NotFoundError } from "@/server/errors/domain-errors";
+import { BadRequestError, NotFoundError } from "@/server/errors/domain-errors";
 import { prisma } from "@workspace/db";
 
 import { normalizeDomain } from "../_helpers/normalize-domain";
@@ -18,6 +18,8 @@ type UpdateProjectChanges = {
   openOrigins?: string[];
   widgetEnabled?: boolean;
   sharedReview?: boolean;
+  /** "new" shares the Replies written from now on, "all" the earlier ones too. */
+  sharedReplies?: "off" | "new" | "all";
   notifyReviewerOnReply?: boolean;
   notifyReviewerOnResolved?: boolean;
 };
@@ -47,6 +49,7 @@ export async function updateProject(
     openOrigins,
     widgetEnabled,
     sharedReview,
+    sharedReplies,
     notifyReviewerOnReply,
     notifyReviewerOnResolved,
     ...editor
@@ -59,6 +62,11 @@ export async function updateProject(
     editor,
     "Only owners and admins can change the Project settings.",
   );
+
+  const sharedRepliesSince = await readSharedRepliesSince(db, projectId, {
+    sharedReview,
+    sharedReplies,
+  });
 
   const origins =
     domain === undefined &&
@@ -77,6 +85,7 @@ export async function updateProject(
     extraOrigins: origins?.extraOrigins,
     openOrigins: origins?.openOrigins,
     sharedReview,
+    sharedRepliesSince,
     notifyReviewerOnReply,
     notifyReviewerOnResolved,
   };
@@ -115,6 +124,37 @@ export async function updateProject(
   });
 
   return toProjectRead(project);
+}
+
+/**
+ * From when on the patch shares Replies, `undefined` when it leaves that as it
+ * is. Shared replies needs Shared review: stored while it is off, it would
+ * share conversations later, when somebody turns on Shared review alone. For
+ * the same reason, turning Shared review off turns it off too.
+ */
+async function readSharedRepliesSince(
+  db: typeof prisma,
+  projectId: string,
+  {
+    sharedReview,
+    sharedReplies,
+  }: Pick<UpdateProjectChanges, "sharedReview" | "sharedReplies">,
+) {
+  if (sharedReplies === undefined || sharedReplies === "off") {
+    const turnsOff = sharedReplies === "off" || sharedReview === false;
+    return turnsOff ? null : undefined;
+  }
+  const stored = await db.project.findUnique({
+    where: { id: projectId },
+    select: { sharedReview: true, sharedRepliesSince: true },
+  });
+  if (!(sharedReview ?? stored?.sharedReview)) {
+    throw new BadRequestError("Turn Shared review on first.");
+  }
+  if (sharedReplies === "all") return new Date(0);
+  // Sent again, "new" keeps its start, so no shared Reply is taken back.
+  const since = stored?.sharedRepliesSince;
+  return since && since.getTime() > 0 ? since : new Date();
 }
 
 /**

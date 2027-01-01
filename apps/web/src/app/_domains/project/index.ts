@@ -9,6 +9,8 @@ export {
   getConfirmableEmail,
   withEmailConfirmation,
 } from "./_helpers/email-confirmation-link";
+export { isAllowedOrigin, isLocalhostUrl } from "./_helpers/is-allowed-origin";
+export { isBrowserHeldToken } from "./_helpers/browser-held-token";
 export type { ProjectRead } from "./_services/_project-read";
 export {
   FullProjectCoverageRequiredError,

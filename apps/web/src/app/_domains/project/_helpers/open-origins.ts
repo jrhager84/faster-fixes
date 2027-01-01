@@ -3,9 +3,9 @@ import "server-only";
 import {
   collectExtraOrigins,
   isCoveredByDomain,
-  matchesExtraOrigin,
   normalizeExtraOrigin,
 } from "./extra-origins";
+import { matchesExtraOrigin } from "./matches-extra-origin";
 import { normalizeDomain } from "./normalize-domain";
 import {
   type OriginRefusal,

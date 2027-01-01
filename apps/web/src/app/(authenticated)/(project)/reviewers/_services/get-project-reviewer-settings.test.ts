@@ -9,6 +9,7 @@ function fakeDb(
   project: {
     organizationId: string;
     sharedReview: boolean;
+    sharedRepliesSince: Date | null;
     openOrigins: string[];
     notifyReviewerOnReply: boolean;
     notifyReviewerOnResolved: boolean;
@@ -25,6 +26,7 @@ const input = { projectId: "project_1", userId: "user_1" };
 const project = {
   organizationId: "org_1",
   sharedReview: false,
+  sharedRepliesSince: null,
   openOrigins: [],
   notifyReviewerOnReply: true,
   notifyReviewerOnResolved: false,
@@ -54,6 +56,7 @@ describe("getProjectReviewerSettings", () => {
         getProjectReviewerSettings(input, fakeDb(project, { role })),
       ).resolves.toEqual({
         sharedReview: false,
+        sharedReplies: false,
         hasOpenOrigins: false,
         notifyReviewerOnReply: true,
         notifyReviewerOnResolved: false,

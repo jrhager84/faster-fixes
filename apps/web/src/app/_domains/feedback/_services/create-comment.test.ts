@@ -144,6 +144,40 @@ describe("createComment", () => {
     });
   });
 
+  it.each([
+    ["a Reply", { visibility: "reviewer" as const }, true],
+    [
+      "a silent Reply",
+      { visibility: "reviewer" as const, notify: false },
+      false,
+    ],
+    ["an Internal note", {}, false],
+  ])(
+    "emails the other Reviewers of a shared conversation %s: %s",
+    async (_case, change, emailed) => {
+      const db = fakeDb({
+        feedback: {
+          reviewerId: "reviewer_1",
+          videoId: null,
+          project: {
+            organizationId: "org_1",
+            sharedReview: true,
+            sharedRepliesSince: new Date(0),
+          },
+        } as never,
+      });
+
+      await createComment({ ...input, ...change }, db);
+
+      const names = inngestSend.mock.calls.map(
+        ([event]) => (event as { name: string }).name,
+      );
+      expect(
+        names.includes("reviewer/participant-notification.requested"),
+      ).toBe(emailed);
+    },
+  );
+
   it("marks a Reply as having a Reviewer notification pending and opens its window", async () => {
     const db = fakeDb();
 

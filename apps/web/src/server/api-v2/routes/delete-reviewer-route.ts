@@ -1,3 +1,4 @@
+import { recheckAwaitingReplyAfterDeletion } from "@/app/_domains/feedback/_services/_awaiting-reply";
 import { z } from "@hono/zod-openapi";
 
 import { deleteReviewer } from "@/app/_domains/project/_services/delete-reviewer";
@@ -60,6 +61,9 @@ export async function removeReviewer(
       actor: { kind: "api", apiTokenId: apiToken.id },
       projectIds: apiToken.projects.map((project) => project.id),
     },
-    { deleteWebhookSnapshots: deleteWebhookEventSnapshots },
+    {
+      deleteWebhookSnapshots: deleteWebhookEventSnapshots,
+      recheckAwaitingReply: recheckAwaitingReplyAfterDeletion,
+    },
   );
 }

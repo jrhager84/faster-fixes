@@ -93,6 +93,37 @@ describe("GET /api/v1/widget/config", () => {
     });
   });
 
+  it.each([
+    [{ sharedRepliesSince: new Date("2026-01-01T00:00:00.000Z") }, true],
+    [
+      {
+        sharedRepliesSince: new Date("2026-01-01T00:00:00.000Z"),
+        sharedReview: false,
+      },
+      undefined,
+    ],
+    [{}, undefined],
+  ])("tells Shared replies of %j as %s", async (project, expected) => {
+    widgetApiPrisma.project.findFirst.mockResolvedValue(projectRow(project));
+
+    const config = (await (await GET(configRequest())).json()) as {
+      sharedReplies?: boolean;
+    };
+
+    expect(config.sharedReplies).toBe(expected);
+  });
+
+  it("never tells a caller nobody invited of Shared replies", async () => {
+    widgetApiPrisma.project.findFirst.mockResolvedValue(
+      projectRow({ sharedRepliesSince: new Date(0) }),
+    );
+    widgetApiPrisma.reviewer.findFirst.mockResolvedValue(null);
+
+    await expect(
+      (await GET(configRequest())).json(),
+    ).resolves.not.toHaveProperty("sharedReplies");
+  });
+
   it("accepts an Extra origin of the Project", async () => {
     const response = await GET(configRequest({ origin: EXTRA_ORIGIN }));
 

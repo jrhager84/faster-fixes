@@ -11,6 +11,7 @@ import { requireWidgetCaller } from "@/app/_domains/project/_services/widget-acc
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { widgetAccessRefusedResponse } from "../../feedback/_helpers/widget-error-response";
+import { getSharedRepliesSince } from "@/app/_domains/feedback/_helpers/shares-replies";
 import { getWidgetConfig } from "./_services/get-widget-config";
 
 export async function GET(req: NextRequest) {
@@ -29,6 +30,9 @@ export async function GET(req: NextRequest) {
     // Shared review is told on an Open origin only, where a visitor's form
     // says who reads.
     ...(caller.openOrigin ? { sharedReview: project.sharedReview } : {}),
+    ...(getSharedRepliesSince(project, caller.invited)
+      ? { sharedReplies: true }
+      : {}),
     reviewer: caller.reviewer,
   });
 }

@@ -323,6 +323,10 @@ describe("PUT /api/v1/feedback/:id", () => {
   });
 
   it("refuses to edit a feedback submitted by another reviewer of the project", async () => {
+    // Shared replies opens the Replies alone.
+    widgetApiPrisma.project.findFirst.mockResolvedValue(
+      projectRow({ sharedRepliesSince: new Date("2026-01-01T00:00:00.000Z") }),
+    );
     widgetApiPrisma.feedback.findFirst.mockResolvedValue(
       feedbackRow({ reviewerId: "reviewer_2" }),
     );
@@ -612,6 +616,10 @@ describe("DELETE /api/v1/feedback/:id", () => {
   });
 
   it("refuses to delete a feedback submitted by another reviewer of the project", async () => {
+    // Shared replies opens the Replies alone.
+    widgetApiPrisma.project.findFirst.mockResolvedValue(
+      projectRow({ sharedRepliesSince: new Date("2026-01-01T00:00:00.000Z") }),
+    );
     widgetApiPrisma.feedback.findFirst.mockResolvedValue(
       feedbackRow({ reviewerId: "reviewer_2" }),
     );

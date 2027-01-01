@@ -19,7 +19,7 @@ import { format } from "date-fns";
 import { ExternalLink } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { FeedbackLinkNotFound } from "../../../../_components/feedback-link-not-found";
-import { getFeedbackSiteLink } from "../../_helpers/feedback-site-link";
+import { getFeedbackSiteLink } from "@/app/_domains/feedback/_helpers/feedback-site-link";
 import type { FeedbackPageData } from "../../_types/feedback-page-data";
 import { FeedbackPageReplyForm } from "./feedback-page-reply-form.client";
 import {
@@ -217,17 +217,18 @@ type FeedbackPageReplyProps = {
 
 function FeedbackPageReply({ reply }: FeedbackPageReplyProps) {
   const createdAt = new Date(reply.createdAt);
+  const isOwn = reply.author.kind === "reviewer" && reply.own !== false;
 
   return (
     <article
       className={cn(
         "flex flex-col gap-1.5 rounded-lg border px-3 py-2",
-        reply.author.kind === "reviewer" ? "bg-muted/50" : "bg-background",
+        isOwn ? "bg-muted/50" : "bg-background",
       )}
     >
       <header className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
         <span className="font-medium text-foreground">
-          {reply.author.kind === "reviewer" ? "You" : reply.author.name}
+          {isOwn ? "You" : reply.author.name}
         </span>
         <time
           dateTime={createdAt.toISOString()}

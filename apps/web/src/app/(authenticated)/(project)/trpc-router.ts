@@ -1,3 +1,4 @@
+import { recheckAwaitingReplyAfterDeletion } from "@/app/_domains/feedback/_services/_awaiting-reply";
 import { completeVideoUpload } from "@/app/_domains/video/_services/complete-video-upload";
 import { CompleteVideoUploadSchema } from "@/app/_domains/video/_services/complete-video-upload.schema";
 import { replaceVideoShareLink } from "@/app/_domains/video/_services/replace-video-share-link";
@@ -292,7 +293,10 @@ export const projectsRouter = router({
             reviewerId: input.reviewerId,
             actor: { kind: "user", userId: ctx.session.user.id },
           },
-          { deleteWebhookSnapshots: deleteWebhookEventSnapshots },
+          {
+            deleteWebhookSnapshots: deleteWebhookEventSnapshots,
+            recheckAwaitingReply: recheckAwaitingReplyAfterDeletion,
+          },
         ),
       ),
   }),
@@ -956,6 +960,7 @@ export const projectsRouter = router({
         updateProject({
           projectId: input.projectId,
           sharedReview: input.sharedReview,
+          sharedReplies: input.sharedReplies,
           notifyReviewerOnReply: input.notifyReviewerOnReply,
           notifyReviewerOnResolved: input.notifyReviewerOnResolved,
           actor: { kind: "user", userId: ctx.session.user.id },

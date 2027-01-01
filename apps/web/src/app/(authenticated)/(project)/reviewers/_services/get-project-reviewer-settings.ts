@@ -16,6 +16,7 @@ export async function getProjectReviewerSettings(
     select: {
       organizationId: true,
       sharedReview: true,
+      sharedRepliesSince: true,
       openOrigins: true,
       notifyReviewerOnReply: true,
       notifyReviewerOnResolved: true,
@@ -35,6 +36,7 @@ export async function getProjectReviewerSettings(
 
   return {
     sharedReview: project.sharedReview,
+    sharedReplies: project.sharedRepliesSince !== null,
     // Any listed entry, even one that opens nothing today: it may open later.
     hasOpenOrigins: project.openOrigins.length > 0,
     notifyReviewerOnReply: project.notifyReviewerOnReply,

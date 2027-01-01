@@ -47,6 +47,7 @@ export function projectRow(overrides: Record<string, unknown> = {}) {
     domain: PROJECT_DOMAIN,
     extraOrigins: [EXTRA_ORIGIN_HOST],
     sharedReview: true,
+    sharedRepliesSince: null,
     widgetConfig: null,
     openOrigins: [],
     ...overrides,
@@ -57,6 +58,7 @@ export function reviewerRow(overrides: Record<string, unknown> = {}) {
   return {
     id: REVIEWER_ID,
     projectId: PROJECT_ID,
+    videoId: null,
     name: REVIEWER_NAME,
     isActive: true,
     createdVia: "member",
@@ -192,12 +194,24 @@ export function signedAttachmentUrl(id: string) {
   return `https://storage.test/attachments/${ORGANIZATION_ID}/${id}/file?signed`;
 }
 
-// Whether a row matches a `where` of plain values and `{ in: [...] }`.
+// Whether a row matches a `where` of plain values, `{ in: [...] }`,
+// `{ gte: date }`, `AND` and `OR`.
 function matchesWhere(
   row: Record<string, unknown>,
   where: Record<string, unknown>,
-) {
+): boolean {
   return Object.entries(where).every(([field, value]) => {
+    if (field === "AND") {
+      return matchesWhere(row, value as Record<string, unknown>);
+    }
+    if (field === "OR") {
+      return (value as Record<string, unknown>[]).some((branch) =>
+        matchesWhere(row, branch),
+      );
+    }
+    if (value && typeof value === "object" && "gte" in value) {
+      return (row[field] as Date) >= (value.gte as Date);
+    }
     if (value && typeof value === "object" && "in" in value) {
       return (value.in as unknown[]).includes(row[field]);
     }

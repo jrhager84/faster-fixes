@@ -19,6 +19,8 @@ export type FeedbackPageData = {
     body: string;
     createdAt: string;
     author: { kind: "team" | "reviewer"; name: string };
+    /** `false` when another Reviewer wrote it. */
+    own?: false;
     attachments: AttachmentLink[];
   }[];
   emailCard: ReviewerEmailCard;

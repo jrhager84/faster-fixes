@@ -407,6 +407,26 @@ describe("sendReviewerNotification", () => {
     expect(world.units).toEqual(["org_1"]);
   });
 
+  it("names the other Reviewer who replied, and never says they resolved it", async () => {
+    const world = fakeWorld({
+      comments: [
+        reply("comment_1", {
+          authorKind: "reviewer",
+          authorUser: null,
+          authorReviewer: { name: "Sam Patel" },
+        }),
+      ],
+      feedback: { status: "resolved", resolutionNoticePending: true },
+    });
+
+    await world.close();
+
+    expect(world.sent[0]?.subject).toBe(
+      "Sam Patel replied to your feedback on Marketing site",
+    );
+    expect(world.sent[0]?.body).toContain("marked your feedback as resolved");
+  });
+
   it("carries the Stop link, its headers, the privacy notice and a plain-text part, never the Reviewer token", async () => {
     const world = fakeWorld();
 

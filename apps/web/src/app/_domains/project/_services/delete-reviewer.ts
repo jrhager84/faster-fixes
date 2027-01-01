@@ -25,6 +25,15 @@ type DeleteReviewerWebhookSnapshots = (
 ) => Promise<void>;
 
 /**
+ * Settles Awaiting reply on a Feedback that lost a Reply, in the deletion's
+ * transaction. Passed in like the above: the Feedback domain owns it.
+ */
+type RecheckAwaitingReply = (
+  db: Prisma.TransactionClient,
+  about: { feedbackId: string },
+) => Promise<void>;
+
+/**
  * Deletes a Reviewer with their Feedback, Comments and files: the
  * Screenshots, the Recordings with their audio segments and joined audio,
  * and the Attachments. No Webhook event is published for what goes with
@@ -36,9 +45,11 @@ export async function deleteReviewer(
   { reviewerId, ...writer }: DeleteReviewerInput & ReviewerWriter,
   {
     deleteWebhookSnapshots,
+    recheckAwaitingReply,
     db = prisma,
   }: {
     deleteWebhookSnapshots: DeleteReviewerWebhookSnapshots;
+    recheckAwaitingReply: RecheckAwaitingReply;
     db?: typeof prisma;
   },
 ) {
@@ -79,7 +90,19 @@ export async function deleteReviewer(
       { feedbackIds: feedbacks.map((feedback) => feedback.id) },
       { db: tx },
     );
+    // Their Replies under others' Feedback go too, and may be what it waits on.
+    const repliedElsewhere = await tx.comment.findMany({
+      where: {
+        authorReviewerId: reviewerId,
+        feedback: { reviewerId: { not: reviewerId } },
+      },
+      distinct: ["feedbackId"],
+      select: { feedbackId: true },
+    });
     await tx.reviewer.delete({ where: { id: reviewerId } });
+    for (const { feedbackId } of repliedElsewhere) {
+      await recheckAwaitingReply(tx, { feedbackId });
+    }
   });
 
   await deleteAssets(

@@ -18,6 +18,7 @@ import { processNarratedRecording } from "@/app/_domains/feedback/_services/proc
 import { deliverReviewerEmailConfirmation } from "@/app/_domains/feedback/_services/deliver-reviewer-email-confirmation.inngest";
 import { deliverReviewerInviteEmail } from "@/app/_domains/project/_services/deliver-reviewer-invite-email.inngest";
 import { sendReviewerNotificationWhenWindowCloses } from "@/app/_domains/feedback/_services/send-reviewer-notification.inngest";
+import { sendParticipantNotificationWhenWindowCloses } from "@/app/_domains/feedback/_services/send-participant-notification.inngest";
 import { sendMemberReplyNotificationWhenWindowCloses } from "@/app/_domains/feedback/_services/send-member-reply-notification.inngest";
 import { notifyNarratedRecordingLimitReached } from "@/app/_domains/subscription/_services/notify-narrated-recording-limit-reached.inngest";
 import { notifyEmailCeilingReached } from "@/app/_domains/subscription/_services/notify-email-ceiling-reached.inngest";
@@ -90,6 +91,7 @@ export const { GET, POST, PUT } = serve({
     deliverReviewerEmailConfirmation,
     sendReviewerNotificationWhenWindowCloses,
     sendMemberReplyNotificationWhenWindowCloses,
+    sendParticipantNotificationWhenWindowCloses,
     publishFeedbackCreated,
     publishCommentCreated,
     publishFeedbackUpdated,

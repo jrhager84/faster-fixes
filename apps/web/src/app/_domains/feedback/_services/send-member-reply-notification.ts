@@ -81,6 +81,8 @@ export async function sendMemberReplyNotification(
       id: true,
       body: true,
       createdAt: true,
+      authorName: true,
+      authorReviewer: { select: { name: true, email: true } },
       attachments: parentAttachmentNamesSelect,
     },
   });
@@ -100,25 +102,39 @@ export async function sendMemberReplyNotification(
   });
   if (claimed === 0) return { sent: false, reason: "nothing_new" } as const;
 
-  const recipients = await readRecipients(db, {
+  const members = await readRecipients(db, {
     feedbackId,
     assigneeId: feedback.assigneeId,
     organizationId: feedback.project.organizationId,
   });
+  // A Member may review too: nobody is told of their own Replies alone.
+  const recipients = members.filter(
+    (to) =>
+      !replies.every(
+        (reply) => reply.authorReviewer?.email === to.toLowerCase(),
+      ),
+  );
   if (recipients.length === 0) {
     return { sent: false, reason: "no_recipient" } as const;
   }
 
   const reviewerName = feedback.reviewer.name;
+  const authorOf = (reply: (typeof replies)[number]) =>
+    reply.authorReviewer?.name ?? reply.authorName;
+  const repliedBy = new Intl.ListFormat("en").format(
+    new Set(replies.map(authorOf)),
+  );
   const { html, text } = await renderEmail(
     createElement<MemberReplyNotificationEmailProps>(
       MemberReplyNotificationEmail,
       {
         reviewerName,
+        repliedBy,
         projectName: feedback.project.name,
         feedbackReminder: toFeedbackReminder(feedback),
         replies: replies.map((reply) => ({
           id: reply.id,
+          authorName: authorOf(reply),
           body: reply.body
             ? createElement(Markdown, commentMarkdownOptions, reply.body)
             : null,
@@ -143,7 +159,7 @@ export async function sendMemberReplyNotification(
       mail.emails.send({
         from: formatInstanceSender(NO_REPLY_EMAIL),
         to,
-        subject: `${reviewerName} replied on ${feedback.project.name}`,
+        subject: `${repliedBy} replied on ${feedback.project.name}`,
         body: html,
         text,
       }),

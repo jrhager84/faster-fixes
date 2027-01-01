@@ -124,6 +124,9 @@ The URL of the customer's site that carries the **Reviewer token**. Opening it g
 The Project setting by which the Reviewers of its website see each other's Feedback in the Widget. On by default; off, each Reviewer sees only their own. Never applies to a **Video**.
 _Avoid_: Visibility.
 
+**Shared replies**:
+The Project setting by which the Reviewers of its website also read and post the **Replies** under each other's Feedback in the Widget. Off by default, and turned off with **Shared review**. It starts from the moment it is turned on, unless the earlier Replies are shared too. Never applies to a **Video**, nor to a Reviewer nobody invited, born on an **Open origin**.
+
 **API token**:
 The organization-scoped secret (`ff_api_`, or `ff_agent_` on those issued before API v2, which stay valid) that authenticates a caller of the API, a coding agent or the customer's own script alike. The only credential that authenticates a caller of Faster Fixes; stored hashed and revocable.
 _Avoid_: Agent token, API key
@@ -341,7 +344,7 @@ _Avoid_: Metadata (the Widget's own element-context and pin-placement bag, which
 - A **Feedback** has zero or one **Rank**, valid only within its current **Status**; the Rank is internal to the team and never shown to a **Reviewer**
 - A **Feedback** has zero or more **Comments**, flat and in the order they were written; a Comment's kind, **Internal note** or **Reply**, never changes
 - A **Reviewer**'s Comment is always a **Reply**; an **Internal note** is never returned to a Reviewer; a Comment never changes the **Status**
-- Only the Feedback's own **Reviewer** posts a **Reply** under it, and a Reply is shown to that Reviewer only, whatever **Shared review** says
+- Only the Feedback's own **Reviewer** posts a **Reply** under it, and a Reply is shown to that Reviewer only, unless **Shared replies** opens both to the Project's other Reviewers
 - A **Feedback** about a page has one **Feedback link** at a time; a Feedback about a **Video** or an imported Feedback has none
 - A **Feedback** is **Awaiting reply** or not, independently of its **Status**; only a **Reply** from the Feedback's Reviewer starts it, and an **Internal note** never ends it
 - A **Feedback** has zero to five **Attachments**, set at submission; a **Comment** has zero to five; an Attachment belongs to exactly one Feedback or one Comment and is deleted with it

@@ -16,8 +16,10 @@ type StoredComment = {
   createdAt: Date;
   authorKind: "user" | "reviewer" | "api";
   authorUserId: string | null;
+  authorName: string;
   /** Its ready Attachments, oldest first. */
   attachments: { filename: string }[];
+  authorReviewer?: { name: string; email: string | null } | null;
 };
 
 type StoredMember = {
@@ -70,6 +72,7 @@ function comment(
     createdAt: at(10),
     authorKind: "reviewer",
     authorUserId: null,
+    authorName: "Marie Client",
     attachments: [],
     ...overrides,
   };
@@ -309,6 +312,45 @@ describe("sendMemberReplyNotification", () => {
       reason: "no_recipient",
     });
     expect(world.sent).toEqual([]);
+  });
+
+  it("emails nobody of Replies they wrote themselves as a Reviewer", async () => {
+    const own = { name: "Paul", email: "user_paul@acme.test" };
+    const alone = fakeWorld({
+      comments: [comment("reply_1", { authorReviewer: own })],
+    });
+    const joined = fakeWorld({
+      comments: [
+        comment("reply_1", { authorReviewer: own }),
+        comment("reply_2", { createdAt: at(11) }),
+      ],
+    });
+
+    await expect(alone.closeWindow()).resolves.toMatchObject({ sent: false });
+    await joined.closeWindow();
+
+    expect(alone.sent).toHaveLength(0);
+    expect(joined.sent).toHaveLength(1);
+  });
+
+  it("names every Reviewer who replied, each over their own Reply", async () => {
+    const world = fakeWorld({
+      comments: [
+        comment("reply_1", { createdAt: at(10) }),
+        comment("reply_2", { createdAt: at(11), authorName: "Sam" }),
+      ],
+    });
+
+    await world.closeWindow();
+
+    const [email] = world.sent;
+    expect(email?.subject).toBe(
+      "Marie Client and Sam replied on Marketing site",
+    );
+    const body = email?.body ?? "";
+    expect(body.indexOf(">Sam<")).toBeGreaterThan(
+      body.indexOf("Body of reply_1."),
+    );
   });
 
   it("sends several Replies of one window in one email, oldest first", async () => {

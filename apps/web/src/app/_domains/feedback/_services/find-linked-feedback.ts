@@ -88,6 +88,7 @@ export async function findLinkedFeedback(
     replies: await toReviewerRepliesWithAttachments(
       feedback.comments,
       feedback.project.organization.name,
+      feedback.reviewer.id,
     ),
   };
 }

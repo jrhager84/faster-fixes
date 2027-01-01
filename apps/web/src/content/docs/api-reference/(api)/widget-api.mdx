@@ -260,7 +260,7 @@ Permanently deletes the feedback item. Returns `204 No Content`.
 GET /feedback/:id/replies
 ```
 
-Returns the Replies of the Reviewer's own Feedback, oldest first, not paginated. Counts as a read in the [rate limits](#rate-limits). See [Who may read and post](#who-may-read-and-post).
+Returns the Replies of the Reviewer's own Feedback, or of anyone's with [Shared replies](/docs/concepts/reviewer-tokens#shared-replies) on, oldest first, not paginated. A Reply another Reviewer wrote carries `own: false`. Counts as a read in the [rate limits](#rate-limits). See [Who may read and post](#who-may-read-and-post).
 
 ### Response
 
@@ -320,7 +320,7 @@ Only the Feedback's own Reviewer, whatever [Shared review](/docs/concepts/review
 | Status | When                                                                                       |
 | ------ | ------------------------------------------------------------------------------------------ |
 | `400`  | The body is not JSON, or an id in `attachments` is unknown, another Reviewer's or attached |
-| `403`  | Another Reviewer's Feedback, with Shared review on                                         |
+| `403`  | Another Reviewer's Feedback, with Shared review on and Shared replies off                  |
 | `404`  | An unknown Feedback, or another Reviewer's with Shared review off                          |
 | `422`  | Neither a text nor a file, a text over 10,000 characters, or more than five ids            |
 | `429`  | The rate limit is reached                                                                  |
@@ -406,6 +406,7 @@ Refusals, in this order:
 | `reviewer`            | `accepted` when the token is accepted here, `deactivated` for a deactivated Reviewer, and `unknown` for no token or any other token. |
 | `attachmentsOffered`  | `true` when the server takes Attachments.                                                                                            |
 | `conversationOffered` | `true` when the server reads and posts Replies.                                                                                      |
+| `sharedReplies`       | `true` when a Reviewer also reads and posts the Replies under the Feedback of others. Absent otherwise.                              |
 
 An older server leaves out the fields of a feature it does not have, and the Widget falls back:
 

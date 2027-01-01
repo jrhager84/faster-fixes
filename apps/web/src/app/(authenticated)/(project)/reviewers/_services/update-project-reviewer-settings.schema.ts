@@ -3,6 +3,7 @@ import z from "zod";
 export const UpdateProjectReviewerSettingsSchema = z.object({
   projectId: z.string(),
   sharedReview: z.boolean().optional(),
+  sharedReplies: z.enum(["off", "new", "all"]).optional(),
   notifyReviewerOnReply: z.boolean().optional(),
   notifyReviewerOnResolved: z.boolean().optional(),
 });

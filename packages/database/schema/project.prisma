@@ -15,6 +15,10 @@ model Project {
   // Shared review: whether the Widget shows a Reviewer the Feedback of the
   // Project's other Reviewers. Off, each sees only their own.
   sharedReview             Boolean @default(true)
+  // Shared replies: from when on the Reviewers somebody invited also read the
+  // Replies under each other's Feedback, and may answer there. Null while off,
+  // which turning Shared review off makes it too.
+  sharedRepliesSince       DateTime?
   // Whether a Reply of the team emails the Feedback's Reviewer.
   notifyReviewerOnReply    Boolean @default(true)
   // Whether a Feedback becoming resolved emails its Reviewer.

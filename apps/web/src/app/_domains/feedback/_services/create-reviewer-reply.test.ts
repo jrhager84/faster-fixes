@@ -108,6 +108,120 @@ describe("createReviewerReply", () => {
     expect(inngestSend).not.toHaveBeenCalled();
   });
 
+  describe("by another Reviewer with Shared replies on", () => {
+    const other = {
+      ...input,
+      actor: { kind: "reviewer" as const, reviewerId: "reviewer_2" },
+    };
+    const shared = {
+      projectId: "project_1",
+      videoId: null as string | null,
+      reviewer: { id: "reviewer_1", name: "Jane Client" },
+      project: {
+        organizationId: "org_1",
+        sharedReview: true,
+        sharedRepliesSince: new Date("2026-01-01T00:00:00.000Z"),
+      },
+    };
+    const invited = {
+      name: "Sam",
+      videoId: null,
+      createdVia: "member",
+      tokenEncrypted: null,
+    };
+    const withReviewer = (
+      feedback: typeof shared,
+      found: Record<string, unknown> | null = invited,
+    ) => {
+      const findFirst = vi.fn().mockResolvedValue(found);
+      return Object.assign(fakeDb({ feedback }), { reviewer: { findFirst } });
+    };
+
+    it("stores it under their own name", async () => {
+      const db = withReviewer(shared);
+
+      await createReviewerReply(other, db as unknown as FakeDb);
+
+      expect(db.reviewer.findFirst).toHaveBeenCalledWith({
+        where: { id: "reviewer_2", projectId: "project_1", videoId: null },
+        select: expect.objectContaining({ name: true }) as unknown,
+      });
+      expect(db.comment.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            authorReviewerId: "reviewer_2",
+            authorName: "Sam",
+          }),
+        }),
+      );
+    });
+
+    it("emails the Feedback's Reviewer and the others who took part", async () => {
+      const db = withReviewer(shared);
+
+      await createReviewerReply(other, db as unknown as FakeDb);
+
+      expect(db.comment.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            notificationPending: true,
+            participantsPending: true,
+          }) as unknown,
+        }),
+      );
+      expect(inngestSend).toHaveBeenCalledWith({
+        name: "reviewer/notification.requested",
+        data: { reviewerId: "reviewer_1", feedbackId: "feedback_1" },
+      });
+      expect(inngestSend).toHaveBeenCalledWith({
+        name: "reviewer/participant-notification.requested",
+        data: { feedbackId: "feedback_1" },
+      });
+    });
+
+    it("never emails the Feedback's Reviewer their own Reply", async () => {
+      await createReviewerReply(
+        input,
+        withReviewer(shared) as unknown as FakeDb,
+      );
+
+      expect(
+        inngestSend.mock.calls.map(
+          ([event]) => (event as { name: string }).name,
+        ),
+      ).toEqual([
+        "comment/created",
+        "reviewer/participant-notification.requested",
+      ]);
+    });
+
+    it.each([
+      ["a Reviewer of another Project", shared, null],
+      [
+        "a visitor nobody invited",
+        shared,
+        { ...invited, createdVia: "open_origin" },
+      ],
+      [
+        "a Feedback about a Video",
+        { ...shared, videoId: "video_1" },
+        undefined,
+      ],
+      [
+        "a Project with Shared review off",
+        { ...shared, project: { ...shared.project, sharedReview: false } },
+        undefined,
+      ],
+    ])("refuses %s", async (_case, feedback, found) => {
+      const db = withReviewer(feedback, found);
+
+      await expect(
+        createReviewerReply(other, db as unknown as FakeDb),
+      ).rejects.toThrow(ForbiddenError);
+      expect(db.comment.create).not.toHaveBeenCalled();
+    });
+  });
+
   it.each([
     ["an empty body", "", "Write a comment first."],
     ["a whitespace-only body", " \n ", "Write a comment first."],

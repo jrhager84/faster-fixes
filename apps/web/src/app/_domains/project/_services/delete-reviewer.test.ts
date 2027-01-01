@@ -17,6 +17,8 @@ const deleteSnapshots = vi.fn<Options["deleteWebhookSnapshots"]>(
   async () => {},
 );
 
+const recheck = vi.fn<Options["recheckAwaitingReply"]>(async () => {});
+
 const attachmentFiles = [
   { id: "attachment_1", organizationId: "org_1", assetId: "asset_1" },
   { id: "attachment_2", organizationId: "org_1", assetId: null },
@@ -44,7 +46,8 @@ function fakeDb({
     delete: vi.fn().mockResolvedValue({ id: "reviewer_1" }),
   };
   // Marked, so a test tells the transaction client from the outer one.
-  const tx = { reviewer: reviewerTable, isTransaction: true };
+  const comment = { findMany: vi.fn().mockResolvedValue([]) };
+  const tx = { reviewer: reviewerTable, comment, isTransaction: true };
   const db = {
     reviewer: reviewerTable,
     $transaction: vi.fn(async (run: (client: typeof tx) => Promise<unknown>) =>
@@ -66,6 +69,7 @@ function fakeDb({
       ),
     },
     asset: { deleteMany: vi.fn() },
+    comment,
   };
   return db as typeof db & FakeDb;
 }
@@ -92,7 +96,11 @@ describe("deleteReviewer", () => {
     const db = fakeDb();
 
     await expect(
-      deleteReviewer(asMember, { db, deleteWebhookSnapshots: deleteSnapshots }),
+      deleteReviewer(asMember, {
+        db,
+        deleteWebhookSnapshots: deleteSnapshots,
+        recheckAwaitingReply: recheck,
+      }),
     ).resolves.toEqual({ id: "reviewer_1" });
 
     expect(db.attachment.findMany).toHaveBeenNthCalledWith(1, {
@@ -142,6 +150,7 @@ describe("deleteReviewer", () => {
     await deleteReviewer(asMember, {
       db,
       deleteWebhookSnapshots: deleteSnapshots,
+      recheckAwaitingReply: recheck,
     });
 
     // Only the Reviewer's own Feedback is read, so no file of another
@@ -173,6 +182,7 @@ describe("deleteReviewer", () => {
     await deleteReviewer(asMember, {
       db,
       deleteWebhookSnapshots: deleteSnapshots,
+      recheckAwaitingReply: recheck,
     });
 
     expect(deleteSnapshots).toHaveBeenCalledWith(
@@ -188,7 +198,11 @@ describe("deleteReviewer", () => {
     const db = fakeDb({ membership: null });
 
     await expect(
-      deleteReviewer(asMember, { db, deleteWebhookSnapshots: deleteSnapshots }),
+      deleteReviewer(asMember, {
+        db,
+        deleteWebhookSnapshots: deleteSnapshots,
+        recheckAwaitingReply: recheck,
+      }),
     ).rejects.toThrow(new ForbiddenError("Access denied."));
     expect(db.reviewer.delete).not.toHaveBeenCalled();
     expect(deleteSnapshots).not.toHaveBeenCalled();
@@ -202,6 +216,7 @@ describe("deleteReviewer", () => {
       deleteReviewer(asToken(["project_1"]), {
         db,
         deleteWebhookSnapshots: deleteSnapshots,
+        recheckAwaitingReply: recheck,
       }),
     ).resolves.toEqual({ id: "reviewer_1" });
     expect(db.member.findFirst).not.toHaveBeenCalled();
@@ -217,6 +232,7 @@ describe("deleteReviewer", () => {
       deleteReviewer(asToken(["project_2"]), {
         db,
         deleteWebhookSnapshots: deleteSnapshots,
+        recheckAwaitingReply: recheck,
       }),
     ).rejects.toThrow(new NotFoundError("Project not found."));
     expect(db.reviewer.delete).not.toHaveBeenCalled();
@@ -227,7 +243,27 @@ describe("deleteReviewer", () => {
     const db = fakeDb({ reviewer: null });
 
     await expect(
-      deleteReviewer(asMember, { db, deleteWebhookSnapshots: deleteSnapshots }),
+      deleteReviewer(asMember, {
+        db,
+        deleteWebhookSnapshots: deleteSnapshots,
+        recheckAwaitingReply: recheck,
+      }),
     ).rejects.toThrow(new NotFoundError("Reviewer not found."));
+  });
+
+  it("rechecks Awaiting reply where they answered under another's Feedback", async () => {
+    const db = fakeDb();
+    db.comment.findMany.mockResolvedValue([{ feedbackId: "feedback_9" }]);
+
+    await deleteReviewer(asMember, {
+      db,
+      deleteWebhookSnapshots: deleteSnapshots,
+      recheckAwaitingReply: recheck,
+    });
+
+    expect(recheck).toHaveBeenCalledWith(
+      expect.objectContaining({ isTransaction: true }),
+      { feedbackId: "feedback_9" },
+    );
   });
 });

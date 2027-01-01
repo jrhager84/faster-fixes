@@ -16,6 +16,8 @@ import { emailTailwindConfig } from "./tailwind.config";
 
 export type MemberReplyNotificationReply = {
   id: string;
+  /** The Reviewer who wrote it: another than the Feedback's with Shared replies. */
+  authorName: string;
   /**
    * The body, already rendered through the safe subset of Markdown, `null`
    * for a Reply made of Attachments alone.
@@ -26,7 +28,10 @@ export type MemberReplyNotificationReply = {
 };
 
 export type MemberReplyNotificationEmailProps = {
+  /** The Feedback's Reviewer. */
   reviewerName: string;
+  /** Everyone who replied, as one phrase. */
+  repliedBy: string;
   projectName: string;
   /** A short reminder of what the Reviewer reported. */
   feedbackReminder: string;
@@ -47,6 +52,7 @@ export type MemberReplyNotificationEmailProps = {
  */
 export function MemberReplyNotificationEmail({
   reviewerName,
+  repliedBy,
   projectName,
   feedbackReminder,
   replies,
@@ -56,8 +62,8 @@ export function MemberReplyNotificationEmail({
 }: MemberReplyNotificationEmailProps) {
   const heading =
     replies.length === 1
-      ? `${reviewerName} replied on ${projectName}`
-      : `${reviewerName} sent ${replies.length} replies on ${projectName}`;
+      ? `${repliedBy} replied on ${projectName}`
+      : `${repliedBy} sent ${replies.length} replies on ${projectName}`;
 
   return (
     <Html lang="en" dir="ltr">
@@ -80,7 +86,7 @@ export function MemberReplyNotificationEmail({
               {replies.map((reply) => (
                 <Section key={reply.id} className="mb-[24px]">
                   <Text className="mt-0 mb-[4px] text-[14px] font-bold text-foreground">
-                    {reviewerName}
+                    {reply.authorName}
                   </Text>
                   {reply.body ? (
                     <Section className="text-[16px] leading-[24px] text-foreground">

@@ -33,6 +33,10 @@ export type ReviewerNotificationEmailProps = {
   reviewedName: string;
   /** Whether the Reviewer confirmed the address themself, on the page. */
   addressSetByReviewer: boolean;
+  /** Who wrote the Replies, the team under its Organization's name. */
+  repliedBy: string;
+  /** Whose Feedback it is when it is not the reader's own. */
+  feedbackOf?: string;
   /** A short reminder of what the Reviewer reported. */
   feedbackReminder: string;
   /** Oldest first. */
@@ -45,7 +49,7 @@ export type ReviewerNotificationEmailProps = {
 };
 
 /**
- * The Reviewer notification for Replies of the team: their full text, a
+ * The Reviewer notification for the Replies of a conversation: their full text, a
  * reminder of the Feedback, its resolution when it travels with them, and a
  * button to the Feedback page, or to the Share link page opened on the
  * Feedback when it is about a Video. Never holds the Reviewer token.
@@ -54,6 +58,8 @@ export function ReviewerNotificationEmail({
   organizationName,
   reviewedName,
   addressSetByReviewer,
+  repliedBy,
+  feedbackOf,
   feedbackReminder,
   replies,
   resolved,
@@ -61,10 +67,11 @@ export function ReviewerNotificationEmail({
   stopLink,
   privacyNoticeUrl,
 }: ReviewerNotificationEmailProps) {
+  const whose = feedbackOf ? `${feedbackOf}'s` : "your";
   const heading =
     replies.length === 1
-      ? `${organizationName} replied to your feedback`
-      : `${organizationName} sent ${replies.length} replies to your feedback`;
+      ? `${repliedBy} replied to ${whose} feedback`
+      : `${repliedBy} sent ${replies.length} replies to ${whose} feedback`;
 
   return (
     <Html lang="en" dir="ltr">
@@ -78,7 +85,8 @@ export function ReviewerNotificationEmail({
               </Text>
 
               <Text className="mt-0 mb-[8px] text-[14px] text-muted-foreground">
-                Your feedback on {reviewedName}:
+                {feedbackOf ? `${feedbackOf}'s` : "Your"} feedback on{" "}
+                {reviewedName}:
               </Text>
               <Text className="mt-0 mb-[32px] border-l-[3px] border-border pl-[12px] text-[14px] leading-[20px] text-muted-foreground">
                 {feedbackReminder}
@@ -125,13 +133,13 @@ export function ReviewerNotificationEmail({
                   href={feedbackLink}
                   className="box-border bg-primary px-[32px] py-[12px] text-[16px] font-medium text-primary-foreground no-underline"
                 >
-                  Open your feedback
+                  Open {feedbackOf ? "the" : "your"} feedback
                 </Button>
               </Section>
 
               <Text className="mt-0 mb-[24px] text-[14px] leading-[20px] text-muted-foreground">
-                Answers to this email are not read. To answer, open your
-                feedback and reply there.
+                Answers to this email are not read. To answer, open{" "}
+                {feedbackOf ? "the" : "your"} feedback and reply there.
               </Text>
 
               <Hr className="my-[32px] border-border" />

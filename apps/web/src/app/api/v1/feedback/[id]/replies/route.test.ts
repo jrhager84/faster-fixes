@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   attachmentRow,
   attachmentTable,
+  browserHeldReviewerRow,
   blockRateLimit,
   commentRow,
   commentTable,
@@ -22,6 +23,7 @@ import {
   resetWidgetApiDoubles,
   REVIEWER_ID,
   REVIEWER_NAME,
+  reviewerRow,
   signedAttachmentUrl,
   widgetApiPrisma,
   widgetRequest,
@@ -65,7 +67,12 @@ function storeFeedback(overrides: Row = {}) {
     status: "new",
     awaitingReplySince: null,
     reviewer: { id: REVIEWER_ID, name: REVIEWER_NAME },
-    project: { organizationId: ORGANIZATION_ID },
+    videoId: null,
+    project: {
+      organizationId: ORGANIZATION_ID,
+      sharedReview: true,
+      sharedRepliesSince: null,
+    },
     ...overrides,
   };
   if (overrides.reviewerId) {
@@ -536,5 +543,149 @@ describe.each([
       status: 404,
       json: { error: "Feedback not found" },
     });
+  });
+});
+
+describe("another Reviewer's Feedback with Shared replies on", () => {
+  function share({ sharedReview = true, ...feedback }: Row = {}) {
+    const project = projectRow({
+      sharedReview,
+      sharedRepliesSince: new Date("2026-01-01T00:00:00.000Z"),
+    });
+    widgetApiPrisma.project.findFirst.mockResolvedValue(project);
+    storeFeedback({
+      reviewerId: OTHER_REVIEWER_ID,
+      createdAt: new Date("2026-01-02T00:00:00.000Z"),
+      project,
+      ...feedback,
+    });
+  }
+
+  async function post() {
+    const response = await POST(postRequest({ body: "Agreed." }), routeParams);
+    return { status: response.status, json: (await response.json()) as Row };
+  }
+
+  it("answers its Replies, telling the reader's own from the others'", async () => {
+    share();
+    commentTable.push(
+      commentRow({ id: "comment_1" }),
+      ...[OTHER_REVIEWER_ID, REVIEWER_ID].map((id) =>
+        commentRow({
+          id: `comment_${id}`,
+          authorKind: "reviewer",
+          authorReviewerId: id,
+          authorUser: null,
+          authorReviewer: { name: id },
+        }),
+      ),
+    );
+
+    const { status, json } = await readReplies();
+
+    expect(status).toBe(200);
+    expect(json.replies).toEqual([
+      expect.not.objectContaining({ own: expect.anything() }),
+      expect.objectContaining({ own: false }),
+      expect.not.objectContaining({ own: expect.anything() }),
+    ]);
+  });
+
+  it.each([
+    ["another's Feedback", {}, ["own_before", "since"]],
+    [
+      "their own Feedback",
+      { reviewerId: REVIEWER_ID },
+      ["before", "own_before", "since"],
+    ],
+  ])(
+    "reads in %s what they may of the Replies from before the sharing",
+    async (_case, feedback, ids) => {
+      share(feedback);
+      const before = new Date("2025-12-31T00:00:00.000Z");
+      commentTable.push(
+        commentRow({ id: "before", createdAt: before }),
+        commentRow({
+          id: "own_before",
+          createdAt: before,
+          authorKind: "reviewer",
+          authorReviewerId: REVIEWER_ID,
+        }),
+        commentRow({
+          id: "since",
+          createdAt: new Date("2026-01-01T00:00:00.000Z"),
+        }),
+      );
+
+      const { json } = await readReplies();
+
+      expect((json.replies as { id: string }[]).map(({ id }) => id)).toEqual(
+        ids,
+      );
+    },
+  );
+
+  it("refuses a visitor of an Open origin, whom nobody invited", async () => {
+    share();
+    widgetApiPrisma.project.findFirst.mockResolvedValue(
+      projectRow({
+        sharedRepliesSince: new Date(0),
+        openOrigins: [projectRow().domain],
+      }),
+    );
+    widgetApiPrisma.reviewer.findFirst.mockResolvedValue(
+      browserHeldReviewerRow(),
+    );
+
+    expect((await readReplies()).status).toBeGreaterThanOrEqual(401);
+    expect((await post()).status).toBeGreaterThanOrEqual(401);
+    expect(commentTable).toEqual([]);
+  });
+
+  it("never answers an Internal note", async () => {
+    share();
+    commentTable.push(commentRow({ visibility: "internal" }));
+
+    expect((await readReplies()).json.replies).toEqual([]);
+  });
+
+  it("posts a Reply under the name of the Reviewer who writes", async () => {
+    share();
+
+    const { status } = await post();
+
+    expect(status).toBe(201);
+    expect(commentTable).toEqual([
+      expect.objectContaining({
+        authorReviewerId: REVIEWER_ID,
+        authorName: REVIEWER_NAME,
+      }),
+    ]);
+  });
+
+  it("refuses a Reviewer of a Video", async () => {
+    share();
+    widgetApiPrisma.reviewer.findFirst.mockResolvedValue(
+      reviewerRow({ videoId: "video_1" }),
+    );
+
+    await expect(readReplies()).resolves.toMatchObject({ status: 403 });
+    await expect(post()).resolves.toMatchObject({ status: 403 });
+  });
+
+  it("keeps the conversation of a Video to its own Reviewer", async () => {
+    share({ videoId: "video_1" });
+
+    await expect(readReplies()).resolves.toMatchObject({ status: 403 });
+    await expect(post()).resolves.toMatchObject({ status: 403 });
+    expect(commentTable).toEqual([]);
+  });
+
+  it("hides it entirely once Shared review is off", async () => {
+    share({ sharedReview: false });
+
+    await expect(readReplies()).resolves.toMatchObject({ status: 404 });
+    await expect(post()).resolves.toMatchObject({ status: 404 });
+    expect(commentTable).toEqual([]);
   });
 });

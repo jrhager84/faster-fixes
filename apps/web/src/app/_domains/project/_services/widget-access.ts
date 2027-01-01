@@ -61,6 +61,8 @@ export type WidgetReviewerState = "accepted" | "deactivated" | "unknown";
 export type WidgetCaller = {
   openOrigin: boolean;
   reviewer: WidgetReviewerState;
+  /** The accepted Reviewer whose token somebody handed out, else `null`. */
+  invited: WidgetReviewer | null;
 };
 
 export type WidgetCallerAccess =
@@ -154,15 +156,21 @@ export async function requireWidgetCaller(
     findReviewerByToken(headers.get("x-reviewer-token"), project.id),
   ]);
   const state = readReviewerState(reviewer, openOrigin);
-  const handedOut =
-    state === "accepted" && reviewer !== null && !isBrowserHeldToken(reviewer);
-  const owner: CounterOwner = openOrigin && !handedOut ? "open" : "invited";
+  const invited =
+    state === "accepted" && reviewer !== null && !isBrowserHeldToken(reviewer)
+      ? reviewer
+      : null;
+  const owner: CounterOwner = openOrigin && !invited ? "open" : "invited";
 
   if (!(await isWithinCounter(headers, project.id, "read", owner))) {
     return { ok: false, refusal: "rate_limited" };
   }
 
-  return { ok: true, project, caller: { openOrigin, reviewer: state } };
+  return {
+    ok: true,
+    project,
+    caller: { openOrigin, reviewer: state, invited },
+  };
 }
 
 function readReviewerState(

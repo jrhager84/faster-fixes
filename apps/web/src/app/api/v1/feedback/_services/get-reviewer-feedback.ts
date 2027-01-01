@@ -5,16 +5,22 @@ import { isReviewersOwn } from "../_helpers/is-reviewers-own";
 type GetReviewerFeedbackInput = {
   feedbackId: string;
   projectId: string;
-  /** The Reviewer of the token, who must be the Feedback's own Reviewer. */
+  /** The Reviewer of the token. */
   reviewerId: string;
   /** The Project's Shared review setting. */
   sharedReview: boolean;
+  /**
+   * Lets the Project's other Reviewers through, save on a Video. To read
+   * or reply only: an edit, a deletion or an upload never passes it.
+   */
+  othersAllowed?: boolean;
 };
 
 /**
  * One Feedback of a Project, read before the widget edits, deletes, attaches
  * to it or reads and posts its Replies. Only the Feedback's own Reviewer may
  * act on it, whatever its Status, and an imported Feedback is nobody's own.
+ * Where the Project shares Replies, its other Reviewers reach those too.
  * With Shared review on, anyone else is refused; with it off, they are told
  * the Feedback does not exist, exactly as for an unknown id.
  */
@@ -23,6 +29,7 @@ export async function getReviewerFeedback({
   projectId,
   reviewerId,
   sharedReview,
+  othersAllowed = false,
 }: GetReviewerFeedbackInput) {
   const feedback = await prisma.feedback.findFirst({
     where: { id: feedbackId, projectId },
@@ -41,7 +48,7 @@ export async function getReviewerFeedback({
     throw notFound;
   }
 
-  if (!own) {
+  if (!own && !(othersAllowed && feedback.videoId === null)) {
     throw new ForbiddenError("Feedback belongs to another reviewer");
   }
 

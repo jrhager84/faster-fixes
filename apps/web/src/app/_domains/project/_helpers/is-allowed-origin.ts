@@ -1,4 +1,4 @@
-import { matchesExtraOrigin } from "./extra-origins";
+import { matchesExtraOrigin } from "./matches-extra-origin";
 import { normalizeDomain } from "./normalize-domain";
 
 // Checked via URL.hostname — parsed, so "localhost.evil.com" does NOT match.
@@ -13,7 +13,7 @@ function readSentHost(url: string): string | null {
   }
 }
 
-function isLocalhostUrl(url: string): boolean {
+export function isLocalhostUrl(url: string): boolean {
   try {
     return LOCALHOST_HOSTNAMES.has(new URL(url).hostname);
   } catch {
