@@ -113,6 +113,19 @@ describe("readScriptOptions", () => {
     ).toEqual({ projectId: "proj_abc", narratedRecording: expected });
   });
 
+  it.each([
+    ["true", true],
+    ["", true],
+    ["false", false],
+    [" false ", false],
+  ])("reads data-reviewer-filter=%j as %s", (value, expected) => {
+    expect(
+      readScriptOptions(
+        tag({ "data-project-id": "proj_abc", "data-reviewer-filter": value }),
+      ),
+    ).toEqual({ projectId: "proj_abc", reviewerFilter: expected });
+  });
+
   it("reads each capture attribute on its own", () => {
     expect(
       readScriptOptions(

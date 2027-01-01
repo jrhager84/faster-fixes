@@ -4,11 +4,12 @@ import { readWidgetFile } from "./recorder-file";
 
 // Any version, as for the recorder file.
 const OFFERED_FILES_PATTERN =
-  "https://cdn.jsdelivr.net/npm/@fasterfixes/widget@*/dist/{conversation,attachments}.iife.js";
+  "https://cdn.jsdelivr.net/npm/@fasterfixes/widget@*/dist/{conversation,attachments,reviewer-filter}.iife.js";
 
 /**
  * Serves the files the script embed loads only when the config offers the
- * conversation or Attachments from the workspace build, in place of the CDN.
+ * conversation or Attachments, or the site turns the Reviewer filter on, from
+ * the workspace build, in place of the CDN.
  */
 export function routeOfferedFiles(page: Page) {
   return page.route(OFFERED_FILES_PATTERN, (route) => {

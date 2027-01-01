@@ -10,6 +10,8 @@ type FeedbackListOptions = {
   labels: Labels;
   position: WidgetPosition;
   branding: boolean;
+  /** The Reviewer filter's line, `null` where it is off. With it, rows name their Reviewer. */
+  filterSummary: HTMLElement | null;
 };
 
 type FeedbackListActions = {
@@ -68,7 +70,7 @@ export function pagePath(pageUrl: string) {
  */
 export function createFeedbackList(
   document: Document,
-  { labels, position, branding }: FeedbackListOptions,
+  { labels, position, branding, filterSummary }: FeedbackListOptions,
   { onSelect }: FeedbackListActions,
 ): FeedbackList {
   const panel = document.createElement("div");
@@ -97,7 +99,15 @@ export function createFeedbackList(
   empty.className = "list-empty";
   empty.textContent = labels.emptyList;
 
-  panel.append(header, rows, empty);
+  panel.append(header);
+  if (filterSummary) {
+    panel.append(filterSummary);
+    // Its button hides the line it stands in: the focus stays in the list.
+    filterSummary.addEventListener("click", () => {
+      if (filterSummary.hidden) toggle.focus();
+    });
+  }
+  panel.append(rows, empty);
 
   if (branding) {
     const footer = document.createElement("div");
@@ -137,6 +147,10 @@ export function createFeedbackList(
     const page = document.createElement("span");
     page.className = "list-item-page";
     page.textContent = pagePath(item.pageUrl);
+    if (filterSummary) {
+      const reviewer = item.own ? labels.reviewerFilterYou : item.reviewer.name;
+      page.prepend(`${reviewer} · `);
+    }
     text.append(comment, page);
 
     button.append(dot, text);

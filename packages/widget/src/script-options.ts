@@ -37,6 +37,10 @@ export function readScriptOptions(
   if (narratedRecording !== null) {
     options.narratedRecording = narratedRecording.trim() !== "false";
   }
+  const reviewerFilter = script.getAttribute("data-reviewer-filter");
+  if (reviewerFilter !== null) {
+    options.reviewerFilter = reviewerFilter.trim() !== "false";
+  }
   return options;
 }
 

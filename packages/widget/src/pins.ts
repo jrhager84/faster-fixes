@@ -18,8 +18,18 @@ const RETRY_DELAYS = [100, 300, 600, 1200, 2500];
 const EXCERPT_LENGTH = 50;
 
 export type PinLayer = {
-  /** One pin per item; a pin already on screen for an id is kept and updated. */
-  render: (items: FeedbackItem[]) => void;
+  /**
+   * One pin per item; a pin already on screen for an id is kept and updated.
+   * Numbered among `numbered`, so hiding a pin never renumbers the others.
+   * `reviewerColors` holds the color of each Reviewer's tags, by id.
+   */
+  render: (
+    items: FeedbackItem[],
+    numbered?: FeedbackItem[],
+    reviewerColors?: ReadonlyMap<string, string>,
+  ) => void;
+  /** Colors the pins' tags by Reviewer; their dots keep the Status color. */
+  setColoredByReviewer: (colored: boolean) => void;
   setShown: (shown: boolean) => void;
   /**
    * The pin on screen for an item, or null when the item has none or its pin
@@ -265,13 +275,13 @@ export function createPinLayer(
   observer.observe(document.body, { childList: true });
 
   return {
-    render(items) {
+    render(items, numbered = items, reviewerColors) {
       clearSchedule();
       // Kept by id so an open pin popover stays anchored across list reloads.
       const existing = new Map(
         pins.map(({ item, element }) => [item.id, element]),
       );
-      const numbers = numberPins(items);
+      const numbers = numberPins(numbered);
       pins = items.map((item) => ({
         item,
         element: fillPin(
@@ -280,6 +290,10 @@ export function createPinLayer(
           numbers.get(item.id),
         ),
       }));
+      for (const { item, element } of pins) {
+        const color = reviewerColors?.get(item.reviewer.id);
+        if (color) element.style.setProperty("--ff-reviewer-color", color);
+      }
       layer.replaceChildren(...pins.map(({ element }) => element));
       highlightActive();
       update();
@@ -289,6 +303,9 @@ export function createPinLayer(
     pinOf(id) {
       const element = pins.find(({ item }) => item.id === id)?.element;
       return element && !element.hidden ? element : null;
+    },
+    setColoredByReviewer(colored) {
+      layer.toggleAttribute("data-by-reviewer", colored);
     },
     setShown(shown) {
       layer.hidden = !shown;

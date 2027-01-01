@@ -15,6 +15,7 @@ import {
 import { validateDisplayOptions } from "./options.js";
 import type { DisplayOptions } from "./options.js";
 import type { LoadRecorder } from "./recorder/contract.js";
+import type { ReviewerFilterModule } from "./reviewer-filter/contract.js";
 import { resolveIdentity } from "./visibility.js";
 import { createReviewerIdentity } from "./visitor-identity.js";
 
@@ -41,6 +42,8 @@ export type CreateWidgetOptions = DisplayOptions & {
    * every Feedback opens the popover.
    */
   loadConversation?: LoadConversation;
+  /** The Reviewer filter's file, loaded. Without it there is no filter. */
+  reviewerFilterModule?: ReviewerFilterModule | null;
 };
 
 /**
@@ -79,6 +82,9 @@ export function createWidget(input: CreateWidgetOptions): Widget {
     sharedReplies: config.sharedReplies === true,
     openOrigin: config.openOrigin === true,
     branding: config.branding,
+    reviewerFilterModule: result.options.reviewerFilter
+      ? (input.reviewerFilterModule ?? null)
+      : null,
     loadRecorder,
     narratedRecording: resolveNarratedRecordingOffer({ ...part, config }),
     narratedTakesPart: takesPartInNarratedRecording(part),

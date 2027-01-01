@@ -1,5 +1,6 @@
 import { createScriptAttachmentsLoader } from "./attachments/script-loader.js";
 import { createScriptConversationLoader } from "./conversation/script-loader.js";
+import { createScriptReviewerFilterLoader } from "./reviewer-filter/script-loader.js";
 import { startWidget } from "./init.js";
 import type { Widget } from "./instance.js";
 import {
@@ -35,6 +36,11 @@ const loaders = {
     nonce,
   ),
   loadConversation: createScriptConversationLoader(
+    document,
+    __WIDGET_VERSION__,
+    nonce,
+  ),
+  loadReviewerFilter: createScriptReviewerFilterLoader(
     document,
     __WIDGET_VERSION__,
     nonce,

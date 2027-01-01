@@ -29,7 +29,8 @@
     "./dist/widget.iife.js",
     "./dist/recorder.iife.js",
     "./dist/attachments.iife.js",
-    "./dist/conversation.iife.js"
+    "./dist/conversation.iife.js",
+    "./dist/reviewer-filter.iife.js"
   ],
   "engines": {
     "node": ">=18"

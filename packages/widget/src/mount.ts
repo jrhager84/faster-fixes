@@ -35,6 +35,7 @@ import {
   watchLocation,
 } from "./navigation.js";
 import type { ResolvedDisplayOptions } from "./options.js";
+import type { ReviewerFilterModule } from "./reviewer-filter/contract.js";
 import type { PinPoint } from "./pin-placement.js";
 import { createPinPopover } from "./pin-popover.js";
 import { anchorBeside, anchorBelow } from "./popover-shell.js";
@@ -92,6 +93,8 @@ type MountInput = {
    * when it is not offered, so every Feedback opens the popover.
    */
   loadConversation: LoadConversation | null;
+  /** The Reviewer filter; `null` unless the site turned it on. */
+  reviewerFilterModule: ReviewerFilterModule | null;
 };
 
 // `selected` covers the comment popover in every state: typing, submitting, error.
@@ -99,6 +102,7 @@ type MountInput = {
 type WidgetMode = "idle" | "annotating" | "selected" | "narrated";
 
 const sessionStore = () => window.sessionStorage;
+const localStore = () => window.localStorage;
 
 // Lets the host page lay out before the pending item is activated, then scrolled to.
 const PENDING_ACTIVATE_DELAY_MS = 100;
@@ -147,6 +151,7 @@ export function mountWidget({
   narratedTakesPart,
   attachments,
   loadConversation,
+  reviewerFilterModule,
 }: MountInput): Widget {
   const host = document.createElement("div");
   host.setAttribute(WIDGET_ATTRIBUTE, "");
@@ -274,18 +279,32 @@ export function mountWidget({
     showPins: true,
   });
 
+  // Whose Feedback this browser shows; `null` unless the site turned it on.
+  const filterPanel =
+    reviewerFilterModule?.createReviewerFilterPanel({
+      document,
+      container: shadow,
+      labels: options.labels,
+      position: options.position,
+      storage: localStore,
+      onChange: () => setFeedbackItems(state.current.feedbackItems),
+    }) ?? null;
+
   function setFeedbackItems(next: readonly FeedbackItem[]) {
-    const pinned = next.filter((item) =>
-      isOpenOnPage(item, window.location.href),
-    );
-    pinLayer.render(pinned);
+    const shown = filterPanel?.apply(next) ?? next;
+    const isHere = (item: FeedbackItem) =>
+      isOpenOnPage(item, window.location.href);
+    const onPage = next.filter(isHere);
+    const pinned = shown === next ? onPage : shown.filter(isHere);
+    pinLayer.render(pinned, onPage, filterPanel?.colors);
     // A narrated Recording's Feedback has no pin: its popover opens from the list.
     pinPopover.sync([
       ...pinned,
-      ...next.filter((item) => item.narratedRecording),
+      ...shown.filter((item) => item.narratedRecording),
     ]);
     panel?.sync(next);
-    list.render(next);
+    list.render(shown);
+    syncFilter();
     state.set({ feedbackItems: next });
   }
 
@@ -520,6 +539,9 @@ export function mountWidget({
     const item = state.current.feedbackItems.find(
       (candidate) => candidate.id === id,
     );
+    if (item && filterPanel?.reveal(item)) {
+      setFeedbackItems(state.current.feedbackItems);
+    }
     const pinOf = () => (state.current.showPins ? pinLayer.pinOf(id) : null);
     const surface = decideLinkedSurface(item, {
       ...panelOffer,
@@ -724,6 +746,7 @@ export function mountWidget({
         if (screenshot) void attachScreenshot(created.id, screenshot);
         if (recordingFile) attachRecording(created.id, recordingFile);
         if (destroyed) return;
+        filterPanel?.reveal(created);
         setFeedbackItems([...state.current.feedbackItems, created]);
         void loadFeedback();
       },
@@ -737,7 +760,12 @@ export function mountWidget({
 
   const list = createFeedbackList(
     document,
-    { labels: options.labels, position: options.position, branding },
+    {
+      labels: options.labels,
+      position: options.position,
+      branding,
+      filterSummary: filterPanel?.summary ?? null,
+    },
     {
       onSelect(item) {
         // No pin to reach on its page: the popover opens from the list, wherever it started.
@@ -767,7 +795,30 @@ export function mountWidget({
     },
   );
 
+  // The filter's panel stands in the list's place, so one closes the other.
+  function setFilterOpen(open: boolean) {
+    if (!filterPanel || open === filterPanel.isOpen) return;
+    if (open) {
+      setListOpen(false);
+      closePanel();
+      notice.hide();
+    }
+    filterPanel.setOpen(open);
+    syncFilter();
+  }
+
+  // What the toolbar and the pins show of the filter.
+  function syncFilter() {
+    if (!filterPanel) return;
+    const { offered, names } = filterPanel;
+    if (!offered) filterPanel.setOpen(false);
+    const open = filterPanel.isOpen;
+    toolbar.setFilter({ offered, names, open });
+    pinLayer.setColoredByReviewer(open || names !== "");
+  }
+
   function setListOpen(open: boolean) {
+    setFilterOpen(false);
     if (!open && popoverOnList) closePinPopover();
     if (open) {
       closePanel();
@@ -798,6 +849,7 @@ export function mountWidget({
       diagnostics: () => recorder,
       onSent(sent, screenshot) {
         if (screenshot) void attachScreenshot(sent.id, screenshot);
+        filterPanel?.reveal(sent);
         // A retry answered with the Feedback already created must not list it twice.
         setFeedbackItems([
           ...state.current.feedbackItems.filter(({ id }) => id !== sent.id),
@@ -814,6 +866,9 @@ export function mountWidget({
     onTogglePins: togglePins,
     onToggleList: () => setListOpen(!list.isOpen),
     ...(narrated.open && { onNarrate: narrated.open }),
+    ...(filterPanel && {
+      onToggleFilter: () => setFilterOpen(!filterPanel.isOpen),
+    }),
   });
   toolbar.setListShown(false);
 
@@ -826,6 +881,7 @@ export function mountWidget({
   applyStackLayout(stack, options.position);
   // First, so it sits nearest the screen edge in the toolbar's place.
   stack.append(...narrated.pill, toolbar.element, notice.element, list.element);
+  if (filterPanel) stack.append(filterPanel.element);
   if (narrated.card) stack.append(narrated.card);
   shadow.append(overlay, hint, stack, notice.status);
 

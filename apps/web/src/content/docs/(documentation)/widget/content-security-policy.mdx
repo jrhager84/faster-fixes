@@ -62,13 +62,13 @@ The lists below were established by running each embed on a page with a strict p
 
 ## Script embed
 
-| Directive     | Allow                                                    | Why                                                                                                |
-| ------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `script-src`  | `https://cdn.jsdelivr.net`, or a nonce on the script tag | The widget script, and the recorder, Attachments and conversation files it loads from the same CDN |
-| `connect-src` | `https://www.faster-fixes.com`                           | The widget's requests: configuration, Feedback, Screenshot and Recording uploads                   |
-| `connect-src` | The origins that serve your page's images and web fonts  | The Screenshot fetches them to draw the page                                                       |
-| `img-src`     | `data:`                                                  | The Screenshot is drawn through a `data:` image                                                    |
-| `media-src`   | `blob:`                                                  | The voice of a narrated Recording, played in the panel with Shared replies on                      |
+| Directive     | Allow                                                    | Why                                                                                                                 |
+| ------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `script-src`  | `https://cdn.jsdelivr.net`, or a nonce on the script tag | The widget script, and the recorder, Attachments, conversation and Reviewer filter files it loads from the same CDN |
+| `connect-src` | `https://www.faster-fixes.com`                           | The widget's requests: configuration, Feedback, Screenshot and Recording uploads                                    |
+| `connect-src` | The origins that serve your page's images and web fonts  | The Screenshot fetches them to draw the page                                                                        |
+| `img-src`     | `data:`                                                  | The Screenshot is drawn through a `data:` image                                                                     |
+| `media-src`   | `blob:`                                                  | The voice of a narrated Recording, played in the panel with Shared replies on                                       |
 
 ```text
 Content-Security-Policy:
@@ -77,11 +77,11 @@ Content-Security-Policy:
   img-src 'self' data:
 ```
 
-The recorder file is loaded from `https://cdn.jsdelivr.net/npm/@fasterfixes/widget@<version>/dist/recorder.iife.js`, at the exact version of the widget script, and the Attachments and conversation files beside it, `dist/attachments.iife.js` and `dist/conversation.iife.js`. A source that names only the path of `widget.iife.js` does not cover them: allow the host, or use a nonce.
+The recorder file is loaded from `https://cdn.jsdelivr.net/npm/@fasterfixes/widget@<version>/dist/recorder.iife.js`, at the exact version of the widget script, and the Attachments, conversation and Reviewer filter files beside it, `dist/attachments.iife.js`, `dist/conversation.iife.js` and `dist/reviewer-filter.iife.js`. A source that names only the path of `widget.iife.js` does not cover them: allow the host, or use a nonce.
 
 ### With a nonce
 
-Put the nonce on the script tag. The widget inserts the recorder, Attachments and conversation files with the nonce of the script that inserts them, so a nonce-only `script-src`, with or without `'strict-dynamic'`, covers every file.
+Put the nonce on the script tag. The widget inserts the recorder, Attachments, conversation and Reviewer filter files with the nonce of the script that inserts them, so a nonce-only `script-src`, with or without `'strict-dynamic'`, covers every file.
 
 ```html
 <script
@@ -100,7 +100,7 @@ Content-Security-Policy:
 
 ## Framework packages
 
-The React, Vue, Angular and Svelte packages are bundled with your code, so they need no script source for the CDN. The recorder, Attachments and conversation files are separate chunks of your bundle, loaded on demand from wherever your bundle is served, and is covered by the source that already allows your scripts, including a nonce with or without `'strict-dynamic'`.
+The React, Vue, Angular and Svelte packages are bundled with your code, so they need no script source for the CDN. The recorder, Attachments, conversation and Reviewer filter files are separate chunks of your bundle, loaded on demand from wherever your bundle is served, and is covered by the source that already allows your scripts, including a nonce with or without `'strict-dynamic'`.
 
 | Directive     | Allow                                                   | Why                                                                              |
 | ------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------- |
@@ -135,4 +135,4 @@ Content-Security-Policy:
 
 ## Self-hosted
 
-On a [self-hosted](/docs/self-hosting) instance, replace `https://www.faster-fixes.com` with the origin you pass as `apiOrigin`, or `data-api-origin` on the script embed. The script embed still loads the recorder, Attachments and conversation files from `https://cdn.jsdelivr.net`. The pictures of Attachments come from your instance's storage host.
+On a [self-hosted](/docs/self-hosting) instance, replace `https://www.faster-fixes.com` with the origin you pass as `apiOrigin`, or `data-api-origin` on the script embed. The script embed still loads the recorder, Attachments, conversation and Reviewer filter files from `https://cdn.jsdelivr.net`. The pictures of Attachments come from your instance's storage host.

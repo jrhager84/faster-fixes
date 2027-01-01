@@ -87,37 +87,43 @@ window.FasterFixes.init({
 
 ### Available `labels` keys
 
-| Key                   | Default                                                                           | Used for                                                                                                                |
-| --------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `submitButton`        | `"Submit"`                                                                        | Submit button of the comment popover                                                                                    |
-| `cancelButton`        | `"Cancel"`                                                                        | Cancel button of the comment popover, and of the narrated Recording cards before the start                              |
-| `textareaPlaceholder` | `"Describe the issue..."`                                                         | Placeholder of the comment field                                                                                        |
-| `retryButton`         | `"Retry"`                                                                         | Retry button after a failed submission, and on the narrated Recording cards after a failed send or a refused microphone |
-| `errorMessage`        | `"Something went wrong"`                                                          | Message after a failed submission                                                                                       |
-| `deleteConfirm`       | `"Delete this feedback?"`                                                         | Confirmation before deleting a Feedback                                                                                 |
-| `deleteButton`        | `"Delete"`                                                                        | Delete action on a pin                                                                                                  |
-| `editButton`          | `"Edit"`                                                                          | Edit action on a pin                                                                                                    |
-| `saveButton`          | `"Save"`                                                                          | Save action when editing a Feedback                                                                                     |
-| `showResolved`        | `"Show resolved"`                                                                 | Feedback list filter                                                                                                    |
-| `hideResolved`        | `"Hide resolved"`                                                                 | Feedback list filter                                                                                                    |
-| `feedbackListTitle`   | `"Feedback"`                                                                      | Title of the Feedback list                                                                                              |
-| `emptyList`           | `"No feedback on this page"`                                                      | Feedback list with no items                                                                                             |
-| `closeButton`         | `"Close"`                                                                         | Accessible name of the pin popover close control, and Close button of the narrated Recording cards                      |
-| `startFeedback`       | `"Start feedback"`                                                                | Accessible name of the floating button                                                                                  |
-| `exitFeedbackMode`    | `"Exit feedback mode"`                                                            | Accessible name of the exit control                                                                                     |
-| `showFeedbackList`    | `"Show feedback list"`                                                            | Accessible name of the list control, list closed                                                                        |
-| `hideFeedbackList`    | `"Hide feedback list"`                                                            | Accessible name of the list control, list open                                                                          |
-| `showMarkers`         | `"Show markers"`                                                                  | Accessible name of the pins control, pins hidden                                                                        |
-| `hideMarkers`         | `"Hide markers"`                                                                  | Accessible name of the pins control, pins shown                                                                         |
-| `brandingLink`        | `"Powered by FasterFixes"`                                                        | Branding link, when the Project shows branding                                                                          |
-| `annotationHint`      | `"Click an element, or drag to select an area."`                                  | Hint next to the cursor in feedback mode, hidden while dragging and on touch screens                                    |
-| `pinAriaLabel`        | `` (comment) => `Feedback: ${comment}` ``                                         | Accessible name of a pin. A function that receives an excerpt of the comment.                                           |
-| `recordingIncluded`   | `"Includes the last minute on this page."`, or the real duration below 30 seconds | Muted line of the comment form when a Recording is attached. A function that receives its duration in seconds.          |
-| `visitorName`         | `"Your name"`                                                                     | Name field of the comment form, asked of a visitor of an Open origin until their first Feedback is sent                 |
-| `visibleToEveryone`   | `"Visible to the team and to anyone visiting this site."`                         | Line under the name field when the Project's Shared review is on                                                        |
-| `visibleToTeam`       | `"Visible to the team only."`                                                     | Line under the name field when the Project's Shared review is off                                                       |
-| `openFeedbackRefused` | `"Feedback cannot be sent right now. Try again later."`                           | Message after a submission on an Open origin is refused by a limit, or because the origin was closed meanwhile          |
-| `successMessage`      | `"Feedback sent"`                                                                 | Not displayed. Kept so existing `labels` objects remain valid.                                                          |
+| Key                      | Default                                                                           | Used for                                                                                                                |
+| ------------------------ | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `submitButton`           | `"Submit"`                                                                        | Submit button of the comment popover                                                                                    |
+| `cancelButton`           | `"Cancel"`                                                                        | Cancel button of the comment popover, and of the narrated Recording cards before the start                              |
+| `textareaPlaceholder`    | `"Describe the issue..."`                                                         | Placeholder of the comment field                                                                                        |
+| `retryButton`            | `"Retry"`                                                                         | Retry button after a failed submission, and on the narrated Recording cards after a failed send or a refused microphone |
+| `errorMessage`           | `"Something went wrong"`                                                          | Message after a failed submission                                                                                       |
+| `deleteConfirm`          | `"Delete this feedback?"`                                                         | Confirmation before deleting a Feedback                                                                                 |
+| `deleteButton`           | `"Delete"`                                                                        | Delete action on a pin                                                                                                  |
+| `editButton`             | `"Edit"`                                                                          | Edit action on a pin                                                                                                    |
+| `saveButton`             | `"Save"`                                                                          | Save action when editing a Feedback                                                                                     |
+| `showResolved`           | `"Show resolved"`                                                                 | Feedback list filter                                                                                                    |
+| `hideResolved`           | `"Hide resolved"`                                                                 | Feedback list filter                                                                                                    |
+| `feedbackListTitle`      | `"Feedback"`                                                                      | Title of the Feedback list                                                                                              |
+| `emptyList`              | `"No feedback on this page"`                                                      | Feedback list with no items                                                                                             |
+| `closeButton`            | `"Close"`                                                                         | Accessible name of the pin popover close control, and Close button of the narrated Recording cards                      |
+| `startFeedback`          | `"Start feedback"`                                                                | Accessible name of the floating button                                                                                  |
+| `exitFeedbackMode`       | `"Exit feedback mode"`                                                            | Accessible name of the exit control                                                                                     |
+| `showFeedbackList`       | `"Show feedback list"`                                                            | Accessible name of the list control, list closed                                                                        |
+| `hideFeedbackList`       | `"Hide feedback list"`                                                            | Accessible name of the list control, list open                                                                          |
+| `showReviewerFilter`     | `"Choose whose feedback to show"`                                                 | Accessible name of the [Reviewer filter](#reviewer-filter) control, panel closed                                        |
+| `hideReviewerFilter`     | `"Close reviewer filter"`                                                         | Accessible name of the Reviewer filter control, panel open                                                              |
+| `reviewerFilterTitle`    | `"Show feedback from"`                                                            | Title of the Reviewer filter panel                                                                                      |
+| `reviewerFilterEveryone` | `"Everyone"`                                                                      | Shows every Reviewer's Feedback again                                                                                   |
+| `reviewerFilterOnlyMe`   | `"Only me"`                                                                       | Shows the Reviewer's own Feedback only                                                                                  |
+| `reviewerFilterYou`      | `"you"`                                                                           | Marks the Reviewer's own name in the panel, and stands for it in the Feedback list                                      |
+| `showMarkers`            | `"Show markers"`                                                                  | Accessible name of the pins control, pins hidden                                                                        |
+| `hideMarkers`            | `"Hide markers"`                                                                  | Accessible name of the pins control, pins shown                                                                         |
+| `brandingLink`           | `"Powered by FasterFixes"`                                                        | Branding link, when the Project shows branding                                                                          |
+| `annotationHint`         | `"Click an element, or drag to select an area."`                                  | Hint next to the cursor in feedback mode, hidden while dragging and on touch screens                                    |
+| `pinAriaLabel`           | `` (comment) => `Feedback: ${comment}` ``                                         | Accessible name of a pin. A function that receives an excerpt of the comment.                                           |
+| `recordingIncluded`      | `"Includes the last minute on this page."`, or the real duration below 30 seconds | Muted line of the comment form when a Recording is attached. A function that receives its duration in seconds.          |
+| `visitorName`            | `"Your name"`                                                                     | Name field of the comment form, asked of a visitor of an Open origin until their first Feedback is sent                 |
+| `visibleToEveryone`      | `"Visible to the team and to anyone visiting this site."`                         | Line under the name field when the Project's Shared review is on                                                        |
+| `visibleToTeam`          | `"Visible to the team only."`                                                     | Line under the name field when the Project's Shared review is off                                                       |
+| `openFeedbackRefused`    | `"Feedback cannot be sent right now. Try again later."`                           | Message after a submission on an Open origin is refused by a limit, or because the origin was closed meanwhile          |
+| `successMessage`         | `"Feedback sent"`                                                                 | Not displayed. Kept so existing `labels` objects remain valid.                                                          |
 
 ### Narrated Recording labels
 
@@ -230,6 +236,14 @@ A Pin of the Reviewer's own Feedback, or its row in the list, opens a panel dock
 ## Narrated Recording
 
 `narratedRecording` offers Reviewers a [narrated Recording](/docs/widget/narrated-recording): the page and their voice, recorded on purpose. Defaults to `true`. Set it to `false` and the widget never offers it. With the script embed, add `data-narrated-recording="false"` to the script tag: only the value `"false"` turns it off. See [Turning it off](/docs/widget/narrated-recording#turning-it-off) for every Embed.
+
+## Reviewer filter
+
+`reviewerFilter` lets a Reviewer choose whose Feedback the pins and the Feedback list show. Defaults to `false`. Set it to `true`, or add `data-reviewer-filter="true"` to the script tag.
+
+The control appears once the list holds Feedback from more than one Reviewer. Its panel offers everyone, only the Reviewer's own, or the Reviewers they tick. While it is open or a choice is made, each pin's number takes its Reviewer's color, and the dot keeps its Status color. The choice is kept in the browser for the site.
+
+The filter is display only. Whether Reviewers read each other's Feedback at all is the Project's [Shared review](/docs/concepts/reviewer-tokens#shared-review) setting.
 
 ## CSS custom properties
 
