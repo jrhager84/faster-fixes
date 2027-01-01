@@ -102,6 +102,19 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // The widget's files, loaded by client sites with an integrity hash:
+        // that needs CORS, and each version keeps its own folder.
+        source: "/widget/:path*",
+        headers: [
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          { key: "Cross-Origin-Resource-Policy", value: "cross-origin" },
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
         source: "/(.*)",
         headers: [
           {

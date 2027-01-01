@@ -1,4 +1,5 @@
 import { PublicMessage } from "@/app/_components/public-message";
+import { SourceLink } from "@/app/_components/source-link";
 import { signupUrl } from "@/app/_constants/routes";
 import { MCP_SIGN_IN_EXPIRED_MESSAGE } from "@/app/_domains/auth/_helpers/mcp-sign-in-expired-message";
 import { omitSignInErrorParams } from "@/app/_domains/auth/_helpers/omit-sign-in-error-params";
@@ -46,6 +47,7 @@ export default async function LoginPage({ searchParams }: PageParams) {
           <div className="space-y-6">
             <div className="space-y-2 text-center">
               <h1 className="text-2xl font-bold">Sign in to your account</h1>
+              <SourceLink />
               {resumesMcpConnection && (
                 <p className="text-sm text-muted-foreground">
                   Sign in to connect your client to Faster Fixes.

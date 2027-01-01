@@ -31,7 +31,13 @@ export function createScriptModuleLoader<T>(
   };
 }
 
-/** A file of the package on the CDN, at the exact version of the script. */
+/** Where a self-hosted build keeps its files, ending in a slash; the CDN when unset. */
+declare const __WIDGET_FILES_URL__: string | undefined;
+
+/** A file of the package beside the script: the CDN at its exact version, or our host. */
 export function packageFileUrl(version: string, fileName: string) {
+  if (typeof __WIDGET_FILES_URL__ === "string" && __WIDGET_FILES_URL__) {
+    return `${__WIDGET_FILES_URL__}${fileName}`;
+  }
   return `https://cdn.jsdelivr.net/npm/@fasterfixes/widget@${version}/dist/${fileName}`;
 }

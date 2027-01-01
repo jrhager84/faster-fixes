@@ -23,6 +23,11 @@ ENV HUSKY=0 \
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store pnpm fetch --frozen-lockfile
 COPY . .
+# This copy's source, offered to its users (AGPL-3.0). The build stops if the
+# context holds anything but source.
+RUN mkdir -p /source \
+    && tar czf /source/siteproofr-source.tar.gz --exclude=node_modules . \
+    && ! tar tzf /source/siteproofr-source.tar.gz | grep -E '(^|/)(\.git/|\.env($|\.)|[^/]*\.pem$)' | grep -v '\.example$'
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm install --frozen-lockfile --offline --filter "web..."
 
@@ -39,6 +44,8 @@ ARG UMAMI_WEBSITE_ID
 # order. The app directory is moved out so the runtime stage copies it once, with
 # its own owner.
 RUN pnpm --filter "web..." build \
+    && mkdir -p apps/web/public/source \
+    && mv /source/siteproofr-source.tar.gz apps/web/public/source/ \
     && rm -rf apps/web/.next/cache \
     && mv apps/web /web
 

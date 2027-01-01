@@ -1,3 +1,4 @@
+import { SourceLink } from "@/app/_components/source-link";
 import { loginUrl, onboardingUrl } from "@/app/_constants/routes";
 import { ActiveProjectProvider } from "@/app/_domains/project/active-project/active-project-provider.client";
 import { hasCompletedOnboarding } from "@/app/_domains/user/_services/has-completed-onboarding";
@@ -57,6 +58,7 @@ export default async function AuthenticatedLayout({ children }: LayoutParams) {
 
                 <div className="flex items-center gap-2">
                   {isCloud() && <FeedbackButton />}
+                  <SourceLink />
                   <ThemeToggle variant="ghost" size="icon-sm" />
                 </div>
               </div>

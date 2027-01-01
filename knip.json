@@ -13,7 +13,7 @@
     },
     "apps/web": {
       "entry": ["src/app/**/page.mdx", "mdx-components.tsx"],
-      "ignoreFiles": ["src/app/_domains/*/index.ts"],
+      "ignoreFiles": ["src/app/_domains/*/index.ts", "public/widget/**"],
       "ignoreBinaries": ["portless", "stripe"],
       "ignoreDependencies": ["@tailwindcss/postcss", "tailwindcss"]
     },

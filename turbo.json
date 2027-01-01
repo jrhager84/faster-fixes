@@ -12,7 +12,8 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**"]
+      "outputs": ["dist/**"],
+      "env": ["WIDGET_FILES_URL"]
     },
     "transit": {
       "dependsOn": ["^transit"]

@@ -82,7 +82,11 @@ export default defineConfig([
     minify: true,
     platform: "browser",
     // The script loads the recorder file at this exact version from the CDN.
-    define: { __WIDGET_VERSION__: JSON.stringify(packageJson.version) },
+    // WIDGET_FILES_URL loads them from another host instead, for a self-hosted build.
+    define: {
+      __WIDGET_VERSION__: JSON.stringify(packageJson.version),
+      __WIDGET_FILES_URL__: JSON.stringify(process.env.WIDGET_FILES_URL ?? ""),
+    },
     deps: {
       alwaysBundle: [
         "@fasterfixes/core",

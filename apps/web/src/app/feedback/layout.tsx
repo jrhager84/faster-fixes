@@ -1,3 +1,4 @@
+import { SourceLink } from "@/app/_components/source-link";
 import type { LayoutParams } from "@/types/next";
 import type { Metadata } from "next";
 
@@ -14,6 +15,9 @@ export default function FeedbackLinkLayout({ children }: LayoutParams) {
   return (
     <div className="flex min-h-screen flex-col bg-background px-4 text-foreground">
       {children}
+      <footer className="mt-auto py-4 text-center">
+        <SourceLink />
+      </footer>
     </div>
   );
 }
