@@ -50,6 +50,14 @@ export type Labels = {
   exitFeedbackMode: string;
   showFeedbackList: string;
   hideFeedbackList: string;
+  // The Reviewer filter, on screen only where the site turned it on.
+  showReviewerFilter: string;
+  hideReviewerFilter: string;
+  reviewerFilterTitle: string;
+  reviewerFilterEveryone: string;
+  reviewerFilterOnlyMe: string;
+  // Stands for, or follows, the name of this browser's own Reviewer.
+  reviewerFilterYou: string;
   showMarkers: string;
   hideMarkers: string;
   // Follows the cursor in feedback mode, naming both ways to make a Selection.
@@ -212,6 +220,12 @@ export const DEFAULT_LABELS: Labels = {
   exitFeedbackMode: "Exit feedback mode",
   showFeedbackList: "Show feedback list",
   hideFeedbackList: "Hide feedback list",
+  showReviewerFilter: "Choose whose feedback to show",
+  hideReviewerFilter: "Close reviewer filter",
+  reviewerFilterTitle: "Show feedback from",
+  reviewerFilterEveryone: "Everyone",
+  reviewerFilterOnlyMe: "Only me",
+  reviewerFilterYou: "you",
   showMarkers: "Show markers",
   hideMarkers: "Hide markers",
   annotationHint: "Click an element, or drag to select an area.",

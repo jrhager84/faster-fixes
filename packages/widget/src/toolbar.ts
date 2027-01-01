@@ -11,6 +11,8 @@ type ToolbarActions = {
   onToggleList: () => void;
   /** Present only where a narrated Recording can be made: adds the microphone control. */
   onNarrate?: () => void;
+  /** Present only where the site turned the Reviewer filter on: adds its control. */
+  onToggleFilter?: () => void;
 };
 
 export type Toolbar = {
@@ -21,6 +23,15 @@ export type Toolbar = {
   setPinsShown: (shown: boolean) => void;
   /** Reflects whether the Feedback list is open in the list control. */
   setListShown: (shown: boolean) => void;
+  /**
+   * Reflects the Reviewer filter: its control shows while `offered`, and a dot
+   * marks the toolbar while `names` are chosen.
+   */
+  setFilter: (filter: {
+    offered: boolean;
+    names: string;
+    open: boolean;
+  }) => void;
   /** Focuses the button while collapsed, the exit control while expanded. */
   focus: () => void;
 };
@@ -68,7 +79,14 @@ function createControl(
 export function createToolbar(
   document: Document,
   { labels, position }: ResolvedDisplayOptions,
-  { onStart, onExit, onTogglePins, onToggleList, onNarrate }: ToolbarActions,
+  {
+    onStart,
+    onExit,
+    onTogglePins,
+    onToggleList,
+    onNarrate,
+    onToggleFilter,
+  }: ToolbarActions,
 ): Toolbar {
   const side = tooltipSide(position);
   // One pill that grows from the button into the controls, so the shadow and
@@ -112,12 +130,29 @@ export function createToolbar(
     ? createControl(document, labels.narratedStart, "mic", side, onNarrate)
         .control
     : null;
+  const filter = onToggleFilter
+    ? createControl(
+        document,
+        labels.showReviewerFilter,
+        "users",
+        side,
+        onToggleFilter,
+      )
+    : null;
+  if (filter) filter.control.hidden = true;
+  const filterControl = filter?.control ?? null;
   const ordered = position.includes("top")
-    ? [exit.control, list.control, markers.control, narrate]
-    : [narrate, list.control, markers.control, exit.control];
-  controls.append(...ordered.filter((control) => control !== null));
-  // The expanded pill grows to fit a fourth control.
-  if (narrate) toolbar.dataset.controls = "4";
+    ? [exit.control, list.control, filterControl, markers.control, narrate]
+    : [narrate, list.control, filterControl, markers.control, exit.control];
+  const present = ordered.filter((control) => control !== null);
+  controls.append(...present);
+  // The expanded pill grows to fit a fourth and a fifth control.
+  function fitControls() {
+    const shown = present.filter((control) => !control.hidden).length;
+    if (shown > 3) toolbar.dataset.controls = String(shown);
+    else delete toolbar.dataset.controls;
+  }
+  fitControls();
 
   toolbar.append(trigger, controls);
 
@@ -157,6 +192,18 @@ export function createToolbar(
         shown ? "eye" : "eyeOff",
       );
       markers.control.classList.toggle("control-pressed", !shown);
+    },
+    setFilter({ offered, names, open }) {
+      if (!filter) return;
+      const label = open
+        ? labels.hideReviewerFilter
+        : labels.showReviewerFilter;
+      filter.setContent(names ? `${label} (${names})` : label, "users");
+      filter.control.hidden = !offered;
+      filter.control.setAttribute("aria-expanded", String(open));
+      filter.control.classList.toggle("control-pressed", open);
+      toolbar.toggleAttribute("data-filtered", names !== "");
+      fitControls();
     },
     setListShown(shown) {
       list.setContent(

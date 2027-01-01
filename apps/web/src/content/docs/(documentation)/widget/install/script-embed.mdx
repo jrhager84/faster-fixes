@@ -51,6 +51,7 @@ The CDN tag reads its options from `data-*` attributes:
 | `data-capture-recording`   | No       | Set to `"false"` to disable the Recording. See [Recording](/docs/widget/recording).                                                           |
 | `data-capture-screenshot`  | No       | Set to `"false"` to turn off the Screenshot. See [Turning off the Screenshot](/docs/widget/recording#turning-off-the-screenshot).             |
 | `data-narrated-recording`  | No       | Set to `"false"` to turn off the narrated Recording. Any other value leaves it on. See [Narrated Recording](/docs/widget/narrated-recording). |
+| `data-reviewer-filter`     | No       | Set to `"true"` to let a Reviewer choose whose Feedback is shown. See [Reviewer filter](/docs/widget/customization#reviewer-filter).          |
 
 ```html
 <script
@@ -90,6 +91,7 @@ To set `labels` or `customMetadata`, use [manual initialization](#manual-initial
 | `captureRecording`   | `boolean`                                  | `true`                         | Keeps a Recording of the last minute on the page with each Feedback. See [Recording](/docs/widget/recording).                                    |
 | `captureScreenshot`  | `boolean`                                  | `true`                         | Takes a Screenshot of the viewport at each Selection. See [Turning off the Screenshot](/docs/widget/recording#turning-off-the-screenshot).       |
 | `narratedRecording`  | `boolean`                                  | `true`                         | Offers Reviewers a narrated Recording: the page and their voice, recorded on purpose. See [Narrated Recording](/docs/widget/narrated-recording). |
+| `reviewerFilter`     | `boolean`                                  | `false`                        | Lets a Reviewer choose whose Feedback the pins and the list show. See [Reviewer filter](/docs/widget/customization#reviewer-filter).             |
 | `customMetadata`     | `CustomMetadata \| (() => CustomMetadata)` | None                           | Key/value pairs sent with every Feedback, such as a user ID. See [Custom metadata](/docs/widget/custom-metadata).                                |
 
 ### Manual initialization

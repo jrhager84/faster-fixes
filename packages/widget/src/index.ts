@@ -4,6 +4,7 @@ import { startWidget } from "./init.js";
 import type { Widget } from "./instance.js";
 import type { WidgetOptions } from "./options.js";
 import { importRecorder } from "./recorder/import-loader.js";
+import { importReviewerFilter } from "./reviewer-filter/import-loader.js";
 
 export type { Widget } from "./instance.js";
 export type { WidgetOptions } from "./options.js";
@@ -18,6 +19,7 @@ export function init(options: WidgetOptions): Widget {
     loadRecorder: importRecorder,
     loadAttachments: importAttachments,
     loadConversation: importConversation,
+    loadReviewerFilter: importReviewerFilter,
   });
 }
 

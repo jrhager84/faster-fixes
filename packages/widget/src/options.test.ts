@@ -27,6 +27,7 @@ describe("validateOptions", () => {
         captureRecording: true,
         captureScreenshot: true,
         narratedRecording: true,
+        reviewerFilter: false,
       },
     });
   });
@@ -73,6 +74,7 @@ describe("validateOptions", () => {
         captureRecording: true,
         captureDiagnostics: true,
         narratedRecording: true,
+        reviewerFilter: false,
       },
     ],
     [
@@ -159,6 +161,7 @@ describe("validateDisplayOptions", () => {
         captureRecording: true,
         captureScreenshot: true,
         narratedRecording: true,
+        reviewerFilter: false,
       },
     });
   });

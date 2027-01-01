@@ -64,6 +64,12 @@ type FeedbackProviderProps = {
    */
   narratedRecording?: boolean;
   /**
+   * Lets a Reviewer choose whose Feedback the pins and the list show, once the
+   * list holds more than one Reviewer's. Defaults to `false`. Display only:
+   * Shared review decides what a Reviewer may read.
+   */
+  reviewerFilter?: boolean;
+  /**
    * Key/value pairs sent with every Feedback, shown to your team and in
    * mirrored Issues, never to Reviewers. Pass an object, or a synchronous
    * function called at each submission so values such as a signed-in user ID
@@ -145,6 +151,7 @@ export function FeedbackProvider({
   captureRecording = true,
   captureScreenshot = true,
   narratedRecording = true,
+  reviewerFilter = false,
   customMetadata,
   children,
 }: FeedbackProviderProps) {
@@ -171,6 +178,7 @@ export function FeedbackProvider({
       captureRecording,
       captureScreenshot,
       narratedRecording,
+      reviewerFilter,
       customMetadata: stableCustomMetadata,
     });
     slot.set(widget);
@@ -190,6 +198,7 @@ export function FeedbackProvider({
     captureRecording,
     captureScreenshot,
     narratedRecording,
+    reviewerFilter,
     stableCustomMetadata,
   ]);
 
