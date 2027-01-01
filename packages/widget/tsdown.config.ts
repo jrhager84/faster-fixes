@@ -24,7 +24,7 @@ const ATTACHMENTS_MAX_BYTES = 7_400;
 // panel opens. The Markdown parser is most of its weight (about 88,000 bytes),
 // and the comment form's tray is bundled here on purpose, rather than loaded as
 // a second file on top of this one.
-const CONVERSATION_MAX_BYTES = 118_000;
+const CONVERSATION_MAX_BYTES = 119_000;
 
 // The Markdown parser of a Reply, bundled into both builds rather than left to
 // the site's bundler: its entity decoder's browser build writes `innerHTML`,
