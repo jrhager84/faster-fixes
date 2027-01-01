@@ -168,7 +168,8 @@ export function ReviewerSettingsSection({
               </AlertDialogTitle>
               <AlertDialogDescription>
                 From now on, the Reviewers you invited read and answer the
-                conversations under each other&apos;s feedback. Internal notes
+                conversations under each other&apos;s feedback, and can play
+                each other&apos;s voice and read its transcript. Internal notes
                 stay private.
                 {settings.hasOpenOrigins ? (
                   <span className="mt-2 block">
@@ -191,8 +192,8 @@ export function ReviewerSettingsSection({
                 htmlFor="shares-earlier-replies"
                 className="text-sm leading-snug font-normal"
               >
-                Also share existing replies, including what your team wrote to
-                one Reviewer.
+                Also share existing replies and recordings, including what your
+                team wrote to one Reviewer.
               </Label>
             </div>
             <AlertDialogFooter>

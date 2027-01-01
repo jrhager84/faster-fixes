@@ -141,6 +141,7 @@ export const widgetApiPrisma = {
     delete: vi.fn(),
   },
   comment: { findMany: vi.fn(), create: vi.fn() },
+  feedbackTranscript: { findUnique: vi.fn() },
   organization: { findUnique: vi.fn() },
   narratedRecordingUsage: { count: vi.fn(), create: vi.fn() },
   activityEntry: { create: vi.fn(), createMany: vi.fn() },

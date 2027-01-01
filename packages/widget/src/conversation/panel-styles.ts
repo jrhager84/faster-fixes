@@ -145,6 +145,34 @@ export const CONVERSATION_CSS = `
     color: #fff;
   }
 
+  .voice {
+    margin-top: 8px;
+  }
+
+  .voice audio {
+    display: block;
+    width: 100%;
+    height: 36px;
+    color-scheme: dark;
+  }
+
+  .transcript {
+    margin: 10px 0 0;
+  }
+
+  .transcript blockquote {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .transcript figcaption {
+    margin-top: 4px;
+    color: #a1a1aa;
+    font-size: 11px;
+  }
+
   /* Another Reviewer, told from the team that shares the left side. */
   .reply[data-author="other"] .reply-body {
     background-color: transparent;

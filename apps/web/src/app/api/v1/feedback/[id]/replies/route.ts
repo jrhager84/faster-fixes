@@ -9,7 +9,10 @@ import {
   ATTACHMENTS_PER_PARENT,
   COMMENT_BODY_MAX_LENGTH,
 } from "@/app/_domains/feedback";
-import { getSharedRepliesSince } from "@/app/_domains/feedback/_helpers/shares-replies";
+import {
+  getSharedRepliesSince,
+  sharesVoice,
+} from "@/app/_domains/feedback/_helpers/shares-replies";
 import { createReviewerReply } from "@/app/_domains/feedback/_services/create-reviewer-reply";
 import { requireWidgetReviewer } from "@/app/_domains/project/_services/widget-access";
 import type { NextRequest } from "next/server";
@@ -21,6 +24,7 @@ import {
 } from "../../_helpers/widget-error-response";
 import { isReviewersOwn } from "../../_helpers/is-reviewers-own";
 import { getReviewerFeedback } from "../../_services/get-reviewer-feedback";
+import { getWidgetTranscript } from "../../_services/get-widget-transcript";
 import { listWidgetReplies } from "../../_services/list-widget-replies";
 
 type RouteParams = { params: Promise<{ id: string }> };
@@ -63,10 +67,14 @@ async function authorizeReplies(
   const own = isReviewersOwn(feedback, reviewer.id);
 
   return {
-    feedbackId,
-    readerId: reviewer.id,
-    organizationId: project.organizationId,
-    since: own ? null : since,
+    reading: {
+      feedbackId,
+      readerId: reviewer.id,
+      organizationId: project.organizationId,
+      since: own ? null : since,
+    },
+    hearsVoice: sharesVoice(feedback, { since, own }),
+    hasVoice: feedback.joinedAudioId !== null,
   };
 }
 
@@ -78,9 +86,16 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
     const authorized = await authorizeReplies(req, id, "read");
     if (authorized instanceof NextResponse) return authorized;
 
-    const replies = await listWidgetReplies(authorized);
+    const [replies, transcript] = await Promise.all([
+      listWidgetReplies(authorized.reading),
+      authorized.hearsVoice ? getWidgetTranscript(id) : null,
+    ]);
 
-    return NextResponse.json({ replies });
+    return NextResponse.json({
+      replies,
+      ...(authorized.hearsVoice && authorized.hasVoice ? { voice: true } : {}),
+      ...(transcript ? { transcript } : {}),
+    });
   } catch (error) {
     const response = widgetErrorResponse(error);
     if (!response) throw error;
@@ -117,11 +132,11 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
       feedbackId: id,
       body: parsed.data.body,
       attachmentIds: parsed.data.attachments,
-      actor: { kind: "reviewer", reviewerId: authorized.readerId },
+      actor: { kind: "reviewer", reviewerId: authorized.reading.readerId },
     });
 
     const [reply] = await listWidgetReplies({
-      ...authorized,
+      ...authorized.reading,
       commentId: created.id,
     });
 

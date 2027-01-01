@@ -141,6 +141,9 @@ export type Labels = {
   // The conversation panel of the Reviewer's own Feedback. Names the panel
   // and titles the Feedback's card.
   conversationTitle: string;
+  recordingVoice: string;
+  recordingVoiceFailed: string;
+  transcriptNote: string;
   // The Status words of the panel's header, those of the Feedback page.
   statusNew: string;
   statusInProgress: string;
@@ -286,6 +289,9 @@ export const DEFAULT_LABELS: Labels = {
   attachmentResizeFailed: (name) =>
     `${name} was not added. This image could not be resized.`,
   conversationTitle: "Your feedback",
+  recordingVoice: "Voice of the recording",
+  recordingVoiceFailed: "The voice could not be played.",
+  transcriptNote: "Transcribed automatically",
   statusNew: "New",
   statusInProgress: "In Progress",
   statusResolved: "Resolved",

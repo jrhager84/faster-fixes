@@ -50,12 +50,17 @@ export class FasterFixesClient implements FeedbackClient {
     return h;
   }
 
-  private async request<T>(path: string, init: RequestInit): Promise<T> {
+  private async send(path: string, init: RequestInit): Promise<Response> {
     const res = await fetch(`${this.apiOrigin}${path}`, init);
     if (!res.ok) {
       const body: unknown = await res.json().catch(() => null);
       throw toApiError(res.status, body);
     }
+    return res;
+  }
+
+  private async request<T>(path: string, init: RequestInit): Promise<T> {
+    const res = await this.send(path, init);
     // 204 No Content
     if (res.status === 204) return undefined as T;
     return res.json() as Promise<T>;
@@ -203,6 +208,18 @@ export class FasterFixesClient implements FeedbackClient {
       `/api/v1/feedback/${encodeURIComponent(feedbackId)}/replies`,
       { method: "GET", headers: this.headers(reviewerToken) },
     );
+  }
+
+  /** Reads the voice of a narrated Recording. */
+  async getRecordingAudio(
+    feedbackId: string,
+    reviewerToken: string,
+  ): Promise<Blob> {
+    const res = await this.send(
+      `/api/v1/feedback/${encodeURIComponent(feedbackId)}/audio`,
+      { method: "GET", headers: this.headers(reviewerToken) },
+    );
+    return res.blob();
   }
 
   /** Posts a Reply under a Feedback. */

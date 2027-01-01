@@ -68,6 +68,7 @@ The lists below were established by running each embed on a page with a strict p
 | `connect-src` | `https://www.faster-fixes.com`                           | The widget's requests: configuration, Feedback, Screenshot and Recording uploads                   |
 | `connect-src` | The origins that serve your page's images and web fonts  | The Screenshot fetches them to draw the page                                                       |
 | `img-src`     | `data:`                                                  | The Screenshot is drawn through a `data:` image                                                    |
+| `media-src`   | `blob:`                                                  | The voice of a narrated Recording, played in the panel with Shared replies on                      |
 
 ```text
 Content-Security-Policy:
@@ -106,6 +107,7 @@ The React, Vue, Angular and Svelte packages are bundled with your code, so they 
 | `connect-src` | `https://www.faster-fixes.com`                          | The widget's requests: configuration, Feedback, Screenshot and Recording uploads |
 | `connect-src` | The origins that serve your page's images and web fonts | The Screenshot fetches them to draw the page                                     |
 | `img-src`     | `data:`                                                 | The Screenshot is drawn through a `data:` image                                  |
+| `media-src`   | `blob:`                                                 | The voice of a narrated Recording, played in the panel with Shared replies on    |
 
 ```text
 Content-Security-Policy:

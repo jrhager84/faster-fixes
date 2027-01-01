@@ -18,7 +18,8 @@ import { prisma } from "@workspace/db";
 
 import { toFeedbackReminder } from "../_helpers/feedback-reminder";
 import { getFeedbackSiteLink } from "../_helpers/feedback-site-link";
-import { getSharedRepliesSince } from "../_helpers/shares-replies";
+import { FEEDBACK_TITLE_TRANSCRIPT_SELECT } from "../_helpers/get-feedback-title";
+import { getSharedRepliesSince, sharesVoice } from "../_helpers/shares-replies";
 import { renderReplyEmail, replyEmailSelect } from "./_reply-email";
 
 export type SendParticipantNotificationDeps = {
@@ -84,11 +85,13 @@ async function emailParticipants(
   const feedback = await db.feedback.findUnique({
     where: { id: feedbackId },
     select: {
+      createdAt: true,
       origin: true,
       videoId: true,
       description: true,
       pageUrl: true,
       recordingDurationMs: true,
+      transcript: { select: FEEDBACK_TITLE_TRANSCRIPT_SELECT },
       reviewer: { select: { id: true, name: true } },
       project: {
         select: {
@@ -173,16 +176,17 @@ async function emailParticipants(
         break;
       }
 
+      const hearsVoice = sharesVoice(feedback, { since, own: false });
       const stopLink = buildStopLink(reader.id);
       const email = await renderReplyEmail(unread, {
         organizationName: project.organization.name,
         reviewedName: project.name,
         addressSetByReviewer: reader.emailConfirmedAt !== null,
         feedbackOf: feedback.reviewer.name,
-        // What was said in a voice note is not shared, its first sentence included.
+        // A voice note's title is its first spoken sentence.
         feedbackReminder: toFeedbackReminder({
           ...feedback,
-          transcript: null,
+          transcript: hearsVoice ? feedback.transcript : null,
         }),
         resolved: false,
         feedbackLink,

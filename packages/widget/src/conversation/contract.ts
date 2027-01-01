@@ -5,6 +5,7 @@ import type {
   FeedbackItem,
   Labels,
   Reply,
+  ReplyListResponse,
   WidgetPosition,
 } from "@fasterfixes/core";
 
@@ -24,8 +25,16 @@ export type ConversationPanelInput = {
    * file does not carry them a second time.
    */
   createCloseIcon: () => SVGSVGElement;
-  /** Reads the Feedback's Replies, oldest first, through the Reviewer's token. */
-  loadReplies: (feedbackId: string) => Promise<readonly Reply[]>;
+  /**
+   * Reads the Feedback's Replies, oldest first, and its transcript if any,
+   * through the Reviewer's token.
+   */
+  loadReplies: (feedbackId: string) => Promise<ReplyListResponse>;
+  /**
+   * Reads the voice of a narrated Recording. `null` when the Project does not
+   * share it: the card then only says how long it is.
+   */
+  loadVoice: ((feedbackId: string) => Promise<Blob>) | null;
   /** Posts a Reply under the Feedback; resolves with the Reply the server stored. */
   sendReply: (feedbackId: string, reply: CreateReplyData) => Promise<Reply>;
   /**

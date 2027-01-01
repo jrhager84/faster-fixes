@@ -260,7 +260,7 @@ Permanently deletes the feedback item. Returns `204 No Content`.
 GET /feedback/:id/replies
 ```
 
-Returns the Replies of the Reviewer's own Feedback, or of anyone's with [Shared replies](/docs/concepts/reviewer-tokens#shared-replies) on, oldest first, not paginated. A Reply another Reviewer wrote carries `own: false`. Counts as a read in the [rate limits](#rate-limits). See [Who may read and post](#who-may-read-and-post).
+Returns the Replies of the Reviewer's own Feedback, or of anyone's with [Shared replies](/docs/concepts/reviewer-tokens#shared-replies) on, oldest first, not paginated. A Reply another Reviewer wrote carries `own: false`. With Shared replies on, `voice: true` tells that the voice of a narrated Recording can be played, and `transcript` holds what was said in a narrated Recording, when the server has it. Counts as a read in the [rate limits](#rate-limits). See [Who may read and post](#who-may-read-and-post).
 
 ### Response
 

@@ -144,6 +144,16 @@ export type Reply = {
 export type ReplyListResponse = {
   /** Oldest first. */
   replies: Reply[];
+  /**
+   * Whether `getRecordingAudio` has the voice of the narrated Recording to
+   * play, where the Project shares Replies.
+   */
+  voice?: boolean;
+  /**
+   * What was said in the narrated Recording, where the Project shares Replies.
+   * Absent when the server has no transcript of it.
+   */
+  transcript?: string;
 };
 
 /** A Reply to post: a text, the ids of uploaded Attachments, or both. */
@@ -418,4 +428,9 @@ export type FeedbackClient = {
     data: CreateReplyData,
     reviewerToken: string,
   ): Promise<Reply>;
+  /**
+   * Optional for the same reason as `getReplies`. Resolves with the voice of a
+   * narrated Recording, where the Project shares Replies.
+   */
+  getRecordingAudio?(feedbackId: string, reviewerToken: string): Promise<Blob>;
 };

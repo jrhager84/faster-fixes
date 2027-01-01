@@ -29,6 +29,18 @@ export function getSharedRepliesSince(
   return getProjectSince(project);
 }
 
+/**
+ * Whether a Reviewer hears the voice of a Feedback and reads its transcript:
+ * once Replies are shared with them, their own or one recorded since.
+ */
+export function sharesVoice(
+  feedback: { videoId: string | null; createdAt: Date },
+  { since, own }: { since: Date | null; own: boolean },
+) {
+  if (!since || feedback.videoId !== null) return false;
+  return own || feedback.createdAt >= since;
+}
+
 /** Whether a new Reply under a Feedback is shared with other Reviewers. */
 export function opensConversation(feedback: {
   videoId: string | null;

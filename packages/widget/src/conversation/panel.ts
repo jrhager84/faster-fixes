@@ -36,6 +36,7 @@ export function createConversationPanel({
   toolbar,
   createCloseIcon,
   loadReplies,
+  loadVoice,
   sendReply,
   uploadAttachment,
   createRemoveIcon,
@@ -78,6 +79,7 @@ export function createConversationPanel({
   scroll.className = "conversation-scroll";
   const card = createFeedbackCard(document, {
     labels,
+    loadVoice,
     saveFeedback,
     deleteFeedback,
     renderAttachmentChips,
@@ -141,8 +143,9 @@ export function createConversationPanel({
     const request = ++repliesRequest;
     if (!quiet) replies.showLoading();
     loadReplies(item.id).then(
-      (list) => {
+      ({ replies: list, ...recording }) => {
         if (request !== repliesRequest) return;
+        card.showRecording(recording);
         replies.show(list);
         // Opens on the latest Reply, or on the Feedback when there is none.
         scroll.scrollTop = list.length > 0 ? scroll.scrollHeight : 0;

@@ -1,5 +1,5 @@
+import { readJoinedAudio } from "@/app/_domains/feedback/_services/read-joined-audio";
 import { ForbiddenError, NotFoundError } from "@/server/errors/domain-errors";
-import { getStorageObject } from "@/server/storage/objects";
 import { prisma } from "@workspace/db";
 
 /**
@@ -14,8 +14,6 @@ export async function getJoinedAudioFile(
   const feedback = await db.feedback.findUnique({
     where: { id: feedbackId },
     select: {
-      joinedAudio: { select: { key: true } },
-      joinedAudioContentType: true,
       project: { select: { organizationId: true } },
     },
   });
@@ -33,16 +31,7 @@ export async function getJoinedAudioFile(
     throw new ForbiddenError("Access denied.");
   }
 
-  // No joined file until the background job has run, nor when the join failed.
-  const bytes =
-    feedback.joinedAudio && feedback.joinedAudioContentType
-      ? await getStorageObject(feedback.joinedAudio)
-      : null;
-  if (!bytes || !feedback.joinedAudioContentType) {
-    throw new NotFoundError("Audio not found.");
-  }
-
-  return { bytes, contentType: feedback.joinedAudioContentType };
+  return readJoinedAudio({ feedbackId }, db);
 }
 
 export type GetJoinedAudioFileOutput = Awaited<

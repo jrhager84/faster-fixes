@@ -32,3 +32,7 @@ The inbox (captions, the "Voice" log source, the first sentence said as a title)
 ## Amendment 2026-12-04: the whole transcript leaves in a Webhook event
 
 "Of the transcript, at most the first sentence said leaves, as a title" no longer holds: a **Webhook event** carries the whole transcript, pushed to a URL an `owner` or `admin` registered (ADR-0030, issue #638). Any API token holder could already read it, so withholding it protected nothing. Trackers and Notification channels still get the first sentence only, and the audio rule is unchanged: no audio link leaves Faster Fixes.
+
+## Amendment 2027-01-01: the voice is played in the Widget where Replies are shared
+
+"The voice is played in Faster Fixes only" gains one exception. Where a Project turns **Shared replies** on, off by default, the Reviewers it invited play the voice and read its transcript in the Widget's panel. The bytes are answered to the Reviewer token when the panel opens, for a Recording made since the setting was turned on unless earlier ones are shared too, and are never cached nor given as a link, so the audio is still handed to no one else. Agents, Trackers and Notification channels still get no audio.

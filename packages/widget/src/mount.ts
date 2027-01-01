@@ -370,6 +370,7 @@ export function mountWidget({
     pinLayer.setActive(null);
   }
 
+  const playsVoice = sharedReplies ? client.getRecordingAudio : undefined;
   const panelOffer = { panelOffered: loadConversation !== null, sharedReplies };
   let panel: ConversationPanel | null = null;
   // Counts the panel's openings and closings: a file still loading for an
@@ -420,13 +421,15 @@ export function mountWidget({
         createCloseIcon: () => createIcon(document, "close", 14),
         loadReplies: async (feedbackId) => {
           const { getReplies } = client;
-          if (!getReplies) return [];
-          const { replies } = await closeWhenGone(
+          if (!getReplies) return { replies: [] };
+          return closeWhenGone(
             feedbackId,
             getReplies.call(client, feedbackId, identity()),
           );
-          return replies;
         },
+        loadVoice: playsVoice
+          ? (feedbackId) => playsVoice.call(client, feedbackId, identity())
+          : null,
         sendReply: async (feedbackId, reply) => {
           const { createReply } = client;
           // The panel is offered only with both Reply methods.

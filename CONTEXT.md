@@ -125,7 +125,7 @@ The Project setting by which the Reviewers of its website see each other's Feedb
 _Avoid_: Visibility.
 
 **Shared replies**:
-The Project setting by which the Reviewers of its website also read and post the **Replies** under each other's Feedback in the Widget. Off by default, and turned off with **Shared review**. It starts from the moment it is turned on, unless the earlier Replies are shared too. Never applies to a **Video**, nor to a Reviewer nobody invited, born on an **Open origin**.
+The Project setting by which the Reviewers of its website also read and post the **Replies** under each other's Feedback in the Widget, and play the voice of a **narrated Recording** and read its transcript there. Off by default, and turned off with **Shared review**. It starts from the moment it is turned on, unless the earlier Replies are shared too. Never applies to a **Video**, nor to a Reviewer nobody invited, born on an **Open origin**.
 
 **API token**:
 The organization-scoped secret (`ff_api_`, or `ff_agent_` on those issued before API v2, which stay valid) that authenticates a caller of the API, a coding agent or the customer's own script alike. The only credential that authenticates a caller of Faster Fixes; stored hashed and revocable.

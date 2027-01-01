@@ -1,4 +1,4 @@
-import type { FeedbackItem } from "@fasterfixes/core";
+import type { FeedbackItem, ReplyListResponse } from "@fasterfixes/core";
 
 import { canChangeFeedback } from "../feedback-ownership.js";
 import { rowLabel } from "../feedback-list.js";
@@ -7,10 +7,15 @@ import type { TilesInput } from "./attachment-tiles.js";
 import { canSaveDescription, escapeFromCard } from "./card-rules.js";
 import type { CardView } from "./card-rules.js";
 import type { ConversationPanelInput } from "./contract.js";
+import { createVoicePlayer } from "./voice-player.js";
 
 type CardInput = Pick<
   ConversationPanelInput,
-  "labels" | "saveFeedback" | "deleteFeedback" | "renderAttachmentChips"
+  | "labels"
+  | "loadVoice"
+  | "saveFeedback"
+  | "deleteFeedback"
+  | "renderAttachmentChips"
 > & {
   /** The Feedback was deleted from the card: the panel closes. */
   onDeleted: () => void;
@@ -26,16 +31,17 @@ function button(document: Document, text: string, variant: string) {
 }
 
 /**
- * The card of the Feedback at the top of the panel. Another Reviewer's shows
- * its author's name. The Reviewer's own has Edit and Delete, under the rules
- * of the Pin popover: an edit may remove Attachments on Save, never add one,
- * and the text may be empty for a narrated Recording only. A deletion is
- * confirmed in the card.
+ * The card of the Feedback at the top of the panel, with the voice of a
+ * narrated Recording. Another Reviewer's shows its author's name. The
+ * Reviewer's own has Edit and Delete, under the rules of the Pin popover: an
+ * edit may remove Attachments on Save, never add one, and the text may be
+ * empty for a narrated Recording only. A deletion is confirmed in the card.
  */
 export function createFeedbackCard(
   document: Document,
   {
     labels,
+    loadVoice,
     saveFeedback,
     deleteFeedback,
     renderAttachmentChips,
@@ -61,7 +67,22 @@ export function createFeedbackCard(
   deleteButton.classList.add("action-destructive");
   viewActions.append(editButton, deleteButton);
   const viewAttachments = document.createElement("div");
-  viewPane.append(description, viewAttachments, viewActions);
+  const voice = loadVoice && createVoicePlayer(document, labels, loadVoice);
+  // What was said, when the server has it, told apart from a written note.
+  const transcript = document.createElement("figure");
+  transcript.className = "transcript";
+  transcript.hidden = true;
+  const transcriptText = document.createElement("blockquote");
+  const transcriptNote = document.createElement("figcaption");
+  transcriptNote.textContent = labels.transcriptNote;
+  transcript.append(transcriptText, transcriptNote);
+  viewPane.append(
+    description,
+    ...(voice ? [voice.element] : []),
+    transcript,
+    viewAttachments,
+    viewActions,
+  );
 
   const editPane = document.createElement("div");
   const textarea = document.createElement("textarea");
@@ -144,8 +165,17 @@ export function createFeedbackCard(
     );
   }
 
+  /** Shows the voice and the words of a narrated Recording, where there are. */
+  function showRecording(recording: Omit<ReplyListResponse, "replies">) {
+    voice?.show(recording.voice && item ? item.id : null);
+    transcript.hidden = !recording.transcript;
+    transcriptText.textContent = recording.transcript ?? "";
+  }
+
   function setView(next: CardView) {
     view = next;
+    // Its controls leave with the reading form.
+    if (next !== "view") voice?.pause();
     error = null;
     removedIds = [];
     render();
@@ -226,6 +256,7 @@ export function createFeedbackCard(
     element: card,
     /** Shows a Feedback in its reading form. */
     show(next: FeedbackItem) {
+      if (next.id !== item?.id) showRecording({});
       item = next;
       busy = false;
       setView("view");
@@ -246,7 +277,9 @@ export function createFeedbackCard(
     get busy() {
       return busy;
     },
+    showRecording,
     clear() {
+      showRecording({});
       item = null;
       busy = false;
       view = "view";

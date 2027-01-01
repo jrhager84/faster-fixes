@@ -556,6 +556,7 @@ describe("another Reviewer's Feedback with Shared replies on", () => {
     storeFeedback({
       reviewerId: OTHER_REVIEWER_ID,
       createdAt: new Date("2026-01-02T00:00:00.000Z"),
+      joinedAudioId: "audio_1",
       project,
       ...feedback,
     });
@@ -642,6 +643,20 @@ describe("another Reviewer's Feedback with Shared replies on", () => {
     expect(commentTable).toEqual([]);
   });
 
+  it.each([
+    ["with its voice", {}, true],
+    ["with no voice stored", { joinedAudioId: null }, undefined],
+    [
+      "recorded before Replies were shared",
+      { createdAt: new Date("2025-12-31T00:00:00.000Z") },
+      undefined,
+    ],
+  ])("tells of a Feedback %s", async (_case, feedback, voice) => {
+    share(feedback);
+
+    expect((await readReplies()).json.voice).toBe(voice);
+  });
+
   it("never answers an Internal note", async () => {
     share();
     commentTable.push(commentRow({ visibility: "internal" }));
@@ -661,6 +676,35 @@ describe("another Reviewer's Feedback with Shared replies on", () => {
         authorName: REVIEWER_NAME,
       }),
     ]);
+  });
+
+  it.each([
+    ["ready", "The title is too long. Cut it."],
+    ["pending", undefined],
+  ])("answers what was said once the transcript is %s", async (state, text) => {
+    share();
+    widgetApiPrisma.feedbackTranscript.findUnique.mockResolvedValue({
+      state,
+      language: "en",
+      sentences: [
+        { text: "The title is too long.", startedAt: 0, endedAt: 1 },
+        { text: "Cut it.", startedAt: 1, endedAt: 2 },
+      ],
+    });
+
+    expect((await readReplies()).json.transcript).toBe(text);
+  });
+
+  it("never reads the transcript with Shared replies off", async () => {
+    storeFeedback();
+
+    await expect(readReplies()).resolves.toEqual({
+      status: 200,
+      json: { replies: [] },
+    });
+    expect(
+      widgetApiPrisma.feedbackTranscript.findUnique,
+    ).not.toHaveBeenCalled();
   });
 
   it("refuses a Reviewer of a Video", async () => {

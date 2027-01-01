@@ -285,20 +285,27 @@ describe("sendParticipantNotification", () => {
     expect(sent).toEqual([]);
   });
 
-  it("never quotes what was said in a voice note", async () => {
-    const world = fakeWorld({
-      feedback: {
-        description: "",
-        recordingDurationMs: 16_000,
-        transcript: { state: "ready", firstSentence: "The title is long." },
-      },
-    });
+  it.each([
+    ["since", AFTER, true],
+    ["before", BEFORE, false],
+  ])(
+    "reminds of a voice note recorded %s they are shared with its words: %s",
+    async (_case, createdAt, quoted) => {
+      const world = fakeWorld({
+        feedback: {
+          createdAt,
+          description: "",
+          recordingDurationMs: 16_000,
+          transcript: { state: "ready", firstSentence: "The title is long." },
+        },
+      });
 
-    await world.close();
+      await world.close();
 
-    expect(world.sent).toHaveLength(1);
-    expect(world.sent[0]?.body).not.toContain("The title is long.");
-  });
+      expect(world.sent).toHaveLength(1);
+      expect(world.sent[0]?.body?.includes("The title is long.")).toBe(quoted);
+    },
+  );
 
   it("stops at the Email ceiling and announces it", async () => {
     const world = fakeWorld({
